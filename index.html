@@ -162,10 +162,10 @@
             <span class="font-semibold text-sm text-slate-700" id="regLabel">Pilih guru di tabel untuk rekam wajah</span>
             <div class="flex gap-2">
               <button onclick="startCamera('regVideo')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-xl text-xs font-semibold">Nyalakan Kamera</button>
-              <button onclick="captureFace()" class="bg-blue-700 hover:bg-blue-800 text-white px-3 py-1.5 rounded-xl text-xs font-semibold">Rekam & Simpan Wajah</button>
+              <button id="btnCaptureFace" onclick="captureFace()" class="bg-blue-700 hover:bg-blue-800 text-white px-3 py-1.5 rounded-xl text-xs font-semibold">Rekam & Simpan Wajah</button>
             </div>
           </div>
-          <div class="w-full max-w-md mx-auto aspect-video bg-slate-900 rounded-xl overflow-hidden shadow-inner">
+          <div class="w-full max-w-md mx-auto aspect-video bg-slate-900 rounded-xl overflow-hidden shadow-inner transition-all">
             <video id="regVideo" autoplay muted playsinline class="w-full h-full object-cover"></video>
           </div>
         </div>
@@ -188,7 +188,6 @@
 
     <!-- TAB 3: REKAP BULANAN & LIVE KEHADIRAN PER HARI -->
     <div id="tabRekap" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6">
-      <!-- Switcher Live Harian vs Rekap Bulanan -->
       <div class="no-print flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-200">
         <div class="flex gap-2">
           <button id="subBtnLive" onclick="switchRekapMode('live')" class="bg-emerald-600 text-white px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold shadow-sm transition">
@@ -247,7 +246,6 @@
           </div>
         </div>
 
-        <!-- KOP SURAT RESMI SEKOLAH -->
         <div class="kop-surat mb-5">
           <div class="flex items-center justify-between gap-4 pb-2 border-b-[3px] border-black">
             <div class="w-20 h-20 flex-shrink-0 flex items-center justify-center">
@@ -270,7 +268,6 @@
           <p class="text-xs text-slate-600 mt-1" id="rekapSubtitle"></p>
         </div>
 
-        <!-- TABEL 5 KOLOM: NO, NAMA, HADIR, IZIN, ALPA -->
         <div class="overflow-x-auto">
           <table class="w-full text-sm border-collapse border border-black">
             <thead>
@@ -294,7 +291,6 @@
           </table>
         </div>
 
-        <!-- BLOK TANDA TANGAN RESMI -->
         <div class="mt-10 grid grid-cols-2 gap-8 text-sm text-black break-inside-avoid">
           <div class="text-center">
             <p>Mengetahui,</p>
@@ -453,7 +449,6 @@ function formatJam(val) {
   return s;
 }
 
-// Perbaikan angka toleransi negatif/aneh dari Google Sheets (seperti -2207894256000)
 function formatToleransi(val) {
   const n = Number(val);
   if (!Number.isFinite(n) || n < 0 || n > 180) return 15;
@@ -526,6 +521,23 @@ function updateInfoJadwalAktif() {
     `Jadwal ${j.label}: Masuk ${formatJam(j.m)} (Toleransi ${formatToleransi(j.t)} mnt) • Mulai Pulang ${formatJam(j.mp)} • Pulang ${formatJam(j.p)}`;
 }
 
+async function enterDashboard() {
+  closeLoginModal();
+  document.getElementById("welcomePage").classList.add("hidden");
+  document.getElementById("appPage").classList.remove("hidden");
+  document.getElementById("userInfo").textContent = `${currentUser.nama} (${currentUser.role}) • Hari: ${currentUser.hari}`;
+  if (currentUser.role === "Admin") document.getElementById("btnTabAdmin").classList.remove("hidden");
+
+  const now = new Date();
+  document.getElementById("rekapBulan").value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+
+  updateInfoJadwalAktif();
+  fillJadwalForm();
+  loadRecentLogsToday();
+  await loadFaceModels();
+  await loadGuru();
+}
+
 async function doLogin() {
   const u = document.getElementById("loginUser").value.trim();
   const p = document.getElementById("loginPass").value.trim();
@@ -535,26 +547,20 @@ async function doLogin() {
   if (res.status === "success") {
     currentUser = res.user;
     if (res.jadwal) dataJadwal = res.jadwal;
-    closeLoginModal();
-    document.getElementById("welcomePage").classList.add("hidden");
-    document.getElementById("appPage").classList.remove("hidden");
-    document.getElementById("userInfo").textContent = `${currentUser.nama} (${currentUser.role}) • Hari: ${currentUser.hari}`;
-    if (currentUser.role === "Admin") document.getElementById("btnTabAdmin").classList.remove("hidden");
-
-    const now = new Date();
-    document.getElementById("rekapBulan").value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
-
-    updateInfoJadwalAktif();
-    fillJadwalForm();
-    loadRecentLogsToday();
-    await loadFaceModels();
-    await loadGuru();
+    localStorage.setItem("absen_user", JSON.stringify(currentUser));
+    localStorage.setItem("absen_jadwal", JSON.stringify(dataJadwal));
+    await enterDashboard();
   } else {
     msg.textContent = res.message;
   }
 }
 
-function logout() { stopCamera(); location.reload(); }
+function logout() {
+  stopCamera();
+  localStorage.removeItem("absen_user");
+  localStorage.removeItem("absen_jadwal");
+  location.reload();
+}
 
 function showTab(tab) {
   stopCamera();
@@ -705,24 +711,25 @@ async function deleteGuru(nip, nama) {
 
 function selectReg(nip, nama) {
   selectedRegGuru = { nip, nama };
-  document.getElementById("regLabel").textContent = `Merekam wajah untuk: ${nama} (${nip})`;
+  const label = document.getElementById("regLabel");
+  label.textContent = `Merekam wajah untuk: ${nama} (${nip})`;
+  label.className = "font-semibold text-sm text-blue-700";
 }
 
+// Rekam wajah dengan penanda mulai, proses, selesai/gagal + suara
 async function captureFace() {
   if (!selectedRegGuru) {
     return alert("Klik tombol 'Wajah' pada salah satu guru di tabel terlebih dahulu!");
   }
-
   const video = document.getElementById("regVideo");
   const label = document.getElementById("regLabel");
-  const btn = document.querySelector("button[onclick='captureFace()']");
+  const btn = document.getElementById("btnCaptureFace");
   const videoWrap = video.parentElement;
 
   if (!video || video.readyState < 2) {
     return alert("Kamera belum aktif! Klik 'Nyalakan Kamera' terlebih dahulu.");
   }
 
-  // 1. PENANDA MULAI MEREKAM
   const oldBtnText = btn.textContent;
   btn.disabled = true;
   btn.textContent = "Merekam...";
@@ -740,7 +747,6 @@ async function captureFace() {
       .withFaceDescriptor();
 
     if (!det) {
-      // GAGAL DETEKSI
       label.textContent = "❌ Wajah tidak terdeteksi! Pastikan cahaya cukup & wajah tegak.";
       label.className = "font-semibold text-sm text-red-600";
       videoWrap.classList.remove("ring-amber-400");
@@ -748,7 +754,6 @@ async function captureFace() {
       speak("Wajah tidak terdeteksi. Silakan ulangi.");
       alert("Wajah tidak terdeteksi! Pastikan pencahayaan cukup.");
     } else {
-      // 2. SEDANG MENYIMPAN KE GOOGLE SHEETS
       label.textContent = `💾 Wajah ditemukan! Menyimpan data ${selectedRegGuru.nama}...`;
       const res = await callApi({
         action: "saveFace",
@@ -757,7 +762,6 @@ async function captureFace() {
       });
 
       if (res.status === "success") {
-        // 3. PENANDA SELESAI & BERHASIL
         label.textContent = `✅ Selesai! Wajah ${selectedRegGuru.nama} berhasil disimpan.`;
         label.className = "font-semibold text-sm text-emerald-600";
         videoWrap.classList.remove("ring-amber-400");
@@ -776,12 +780,9 @@ async function captureFace() {
     videoWrap.classList.add("ring-4", "ring-red-500");
     alert("Terjadi kesalahan: " + err.message);
   } finally {
-    // Kembalikan tombol ke kondisi normal
     btn.disabled = false;
     btn.textContent = oldBtnText;
     btn.classList.remove("opacity-70", "cursor-not-allowed");
-
-    // Hapus warna bingkai kamera setelah 3 detik
     setTimeout(() => {
       videoWrap.classList.remove("ring-4", "ring-amber-400", "ring-emerald-500", "ring-red-500");
     }, 3000);
@@ -868,7 +869,6 @@ async function manualAbsen(nip, nama, jabatan, status) {
   loadRecentLogsToday();
 }
 
-// Rekap Bulanan (pilih per bulan saja)
 async function loadRekap() {
   const monthVal = document.getElementById("rekapBulan").value;
   if (!monthVal) return;
@@ -945,6 +945,7 @@ async function loadJadwal() {
   const res = await callApi({ action: "getJadwal" });
   if (res.status === "success" && res.data) {
     dataJadwal = res.data;
+    localStorage.setItem("absen_jadwal", JSON.stringify(dataJadwal));
     fillJadwalForm();
     updateInfoJadwalAktif();
   }
@@ -956,7 +957,11 @@ async function saveJadwal() {
     .forEach(id => { jadwal[id] = id.includes("Toleransi") ? Number(document.getElementById(id).value) : document.getElementById(id).value; });
   const res = await callApi({ action: "saveJadwal", jadwal });
   alert(res.message);
-  if (res.status === "success") { dataJadwal = res.data; updateInfoJadwalAktif(); }
+  if (res.status === "success") {
+    dataJadwal = res.data;
+    localStorage.setItem("absen_jadwal", JSON.stringify(dataJadwal));
+    updateInfoJadwalAktif();
+  }
 }
 
 async function loadUsers() {
@@ -1036,6 +1041,16 @@ async function savePiket() {
   alert(res.message);
   loadPiket();
 }
+
+// Pulihkan sesi login otomatis saat halaman di-reload
+window.addEventListener("DOMContentLoaded", async () => {
+  const savedUser = localStorage.getItem("absen_user");
+  if (!savedUser) return;
+  currentUser = JSON.parse(savedUser);
+  const savedJadwal = localStorage.getItem("absen_jadwal");
+  if (savedJadwal) dataJadwal = JSON.parse(savedJadwal);
+  await enterDashboard();
+});
 </script>
 </body>
 </html>
