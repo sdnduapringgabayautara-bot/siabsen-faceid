@@ -14,87 +14,94 @@
       .print-area { box-shadow: none !important; border: none !important; width: 100% !important; padding: 0 !important; }
       * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
       .kop-surat { page-break-inside: avoid; }
-      @page { size: A4 landscape; margin: 12mm; }
+      @page { size: A4 portrait; margin: 14mm; }
     }
     video { transform: scaleX(-1); }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-800 min-h-screen font-sans">
+<body class="bg-slate-100 text-slate-800 min-h-screen font-sans antialiased">
 
   <!-- HALAMAN UTAMA TERTUTUP (WELCOME SCREEN) -->
-  <div id="welcomePage" class="min-h-screen flex items-center justify-center p-6 bg-gradient-to-br from-blue-700 via-blue-800 to-slate-900">
-    <div class="text-center max-w-xl w-full bg-white/10 backdrop-blur-md border border-white/20 rounded-3xl p-10 shadow-2xl text-white">
+  <div id="welcomePage" class="min-h-screen flex items-center justify-center p-6 bg-gradient-to-br from-slate-900 via-blue-900 to-indigo-900">
+    <div class="text-center max-w-lg w-full bg-white/10 backdrop-blur-lg border border-white/20 rounded-3xl p-10 shadow-2xl text-white">
       <img
         src="logo.png"
         alt="Logo SDN 2 Pringgabaya Utara"
-        class="w-24 h-24 mx-auto mb-5 object-contain drop-shadow-lg"
+        class="w-24 h-24 mx-auto mb-5 object-contain drop-shadow-xl"
         onerror="this.style.display='none'; document.getElementById('logoFallback').classList.remove('hidden');"
       />
       <div id="logoFallback" class="hidden w-16 h-16 mx-auto mb-5 rounded-full bg-white/20 flex items-center justify-center text-2xl font-bold shadow-inner">
         E
       </div>
+      <p class="text-xs uppercase tracking-[0.2em] text-blue-200 font-semibold mb-2">Sistem Presensi Digital</p>
       <h1 class="text-2xl md:text-3xl font-bold leading-snug tracking-tight">
         Selamat Datang di E-Absen Guru SDN 2 Pringgabaya Utara
       </h1>
-      <button onclick="openLoginModal()" class="mt-8 bg-white text-blue-800 hover:bg-blue-50 font-bold px-8 py-3 rounded-full shadow-lg transition transform hover:scale-105">
+      <button onclick="openLoginModal()" class="mt-8 bg-white text-slate-900 hover:bg-blue-50 font-bold px-8 py-3 rounded-full shadow-xl transition transform hover:scale-105">
         Masuk Sistem
       </button>
     </div>
   </div>
 
   <!-- MODAL LOGIN -->
-  <div id="loginModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl p-7 w-full max-w-md relative">
-      <button onclick="closeLoginModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
+  <div id="loginModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl p-7 w-full max-w-md relative border border-slate-100">
+      <button onclick="closeLoginModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-700 text-2xl leading-none font-bold">&times;</button>
       <img
         src="logo.png"
         alt="Logo SDN 2 Pringgabaya Utara"
         class="w-20 h-20 mx-auto mb-3 object-contain drop-shadow"
         onerror="this.style.display='none'"
       />
-      <h2 class="text-xl font-bold text-blue-700 text-center mb-1">Akses Terbatas</h2>
-      <p class="text-xs text-slate-500 text-center mb-5">Hanya untuk Admin & Petugas Piket yang bertugas hari ini.</p>
+      <h2 class="text-xl font-bold text-slate-900 text-center">Akses Terbatas</h2>
+      <p class="text-xs text-slate-500 text-center mb-6">Hanya untuk Admin & Petugas Piket yang bertugas hari ini.</p>
       <div class="space-y-4">
         <div>
-          <label class="block text-sm font-medium mb-1">Username</label>
-          <input id="loginUser" type="text" autocomplete="off" class="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Username">
+          <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1">Username</label>
+          <input id="loginUser" type="text" autocomplete="off" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600" placeholder="Masukkan username">
         </div>
         <div>
-          <label class="block text-sm font-medium mb-1">Password</label>
-          <input id="loginPass" type="password" autocomplete="new-password" class="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Password">
+          <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1">Password</label>
+          <input id="loginPass" type="password" autocomplete="new-password" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600" placeholder="Masukkan password">
         </div>
-        <button onclick="doLogin()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-lg transition">Login</button>
-        <p id="loginMsg" class="text-sm text-red-600 text-center font-medium"></p>
+        <button onclick="doLogin()" class="w-full bg-blue-700 hover:bg-blue-800 text-white font-semibold py-2.5 rounded-xl shadow transition">Login</button>
+        <p id="loginMsg" class="text-xs text-red-600 text-center font-semibold"></p>
       </div>
     </div>
   </div>
 
   <!-- DASHBOARD UTAMA -->
-  <div id="appPage" class="hidden max-w-6xl mx-auto p-4">
-    <!-- Header -->
-    <div class="no-print bg-white rounded-xl shadow p-4 mb-4 flex flex-wrap justify-between items-center gap-3">
-      <div>
-        <h2 class="text-lg font-bold text-blue-700">E-Absen Face ID Guru SDN 2 Pringgabaya Utara</h2>
-        <p class="text-xs text-slate-600" id="userInfo"></p>
-      </div>
-      <div class="flex flex-wrap gap-2 items-center">
-        <button onclick="showTab('scan')" class="bg-blue-600 text-white px-3 py-1.5 rounded-lg text-sm font-medium">Scan Wajah</button>
-        <button onclick="showTab('guru')" class="bg-slate-200 text-slate-700 hover:bg-slate-300 px-3 py-1.5 rounded-lg text-sm font-medium">Data Guru & Wajah</button>
-        <button onclick="showTab('rekap')" class="bg-slate-200 text-slate-700 hover:bg-slate-300 px-3 py-1.5 rounded-lg text-sm font-medium">Rekap Absensi</button>
-        <button id="btnTabAdmin" onclick="showTab('admin')" class="hidden bg-amber-500 hover:bg-amber-600 text-white px-3 py-1.5 rounded-lg text-sm font-medium">Admin, Piket & Jadwal</button>
-        <button onclick="logout()" class="bg-red-500 hover:bg-red-600 text-white px-3 py-1.5 rounded-lg text-sm font-medium">Keluar</button>
-      </div>
-    </div>
-
-    <!-- TAB 1: SCAN WAJAH GURU (ANTI-FOTO + SUARA) -->
-    <div id="tabScan" class="bg-white rounded-xl shadow p-5">
-      <div class="flex flex-wrap justify-between items-center mb-3 gap-2">
+  <div id="appPage" class="hidden max-w-6xl mx-auto p-3 sm:p-5 space-y-4">
+    <!-- Header Profesional -->
+    <header class="no-print bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <img src="logo.png" alt="Logo" class="w-11 h-11 object-contain flex-shrink-0" onerror="this.style.display='none'" />
         <div>
-          <h3 class="font-bold text-lg">Scanner Absensi Face ID Guru (Anti-Foto)</h3>
-          <p id="infoJadwalAktif" class="text-xs text-blue-600 font-medium"></p>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">E-Absen Face ID Guru</h2>
+          <p class="text-xs font-medium text-blue-700">SDN 2 Pringgabaya Utara</p>
+          <p class="text-[11px] text-slate-500 mt-0.5" id="userInfo"></p>
+        </div>
+      </div>
+      <nav class="flex flex-wrap gap-2 items-center">
+        <button onclick="showTab('scan')" id="nav-scan" class="nav-btn bg-blue-700 text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold shadow-sm transition">Scan Wajah</button>
+        <button onclick="showTab('guru')" id="nav-guru" class="nav-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition">Data Guru & Wajah</button>
+        <button onclick="showTab('rekap')" id="nav-rekap" class="nav-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition">Rekap Absensi</button>
+        <button id="btnTabAdmin" onclick="showTab('admin')" class="hidden nav-btn bg-amber-500 hover:bg-amber-600 text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition">Admin & Jadwal</button>
+        <button onclick="logout()" class="bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition">Keluar</button>
+      </nav>
+    </header>
+
+    <!-- TAB 1: SCAN WAJAH GURU -->
+    <div id="tabScan" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 mb-4 pb-3 border-b border-slate-100">
+        <div>
+          <h3 class="font-bold text-lg text-slate-900">Scanner Absensi Face ID</h3>
+          <div class="inline-flex items-center gap-1.5 mt-1 bg-blue-50 text-blue-700 border border-blue-100 px-2.5 py-1 rounded-lg text-xs font-medium">
+            <span id="infoJadwalAktif">Memuat jadwal...</span>
+          </div>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <select id="filterJabatanScan" onchange="loadGuru()" class="border rounded-lg px-2 py-1 text-sm">
+          <select id="filterJabatanScan" onchange="loadGuru()" class="border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm bg-white">
             <option value="Semua">Semua Jabatan</option>
             <option value="Kepala Sekolah">Kepala Sekolah</option>
             <option value="Guru Kelas">Guru Kelas</option>
@@ -104,47 +111,45 @@
             <option value="Tenaga Kependidikan">Tenaga Kependidikan</option>
             <option value="Operator Sekolah">Operator Sekolah</option>
           </select>
-          <button onclick="startCamera('scanVideo')" class="bg-emerald-600 text-white px-3 py-1.5 rounded-lg text-sm font-medium">Aktifkan Kamera</button>
-          <button onclick="stopCamera()" class="bg-slate-400 text-white px-3 py-1.5 rounded-lg text-sm font-medium">Matikan</button>
-          <label class="flex items-center gap-1.5 text-xs font-medium bg-slate-100 border px-2.5 py-1.5 rounded-lg cursor-pointer">
-            <input id="toggleSuara" type="checkbox" checked class="accent-blue-600">
+          <button onclick="startCamera('scanVideo')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold shadow-sm">Aktifkan Kamera</button>
+          <button onclick="stopCamera()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold">Matikan</button>
+          <label class="flex items-center gap-1.5 text-xs font-semibold bg-slate-50 border border-slate-200 px-3 py-2 rounded-xl cursor-pointer">
+            <input id="toggleSuara" type="checkbox" checked class="accent-blue-700 w-3.5 h-3.5">
             Suara
           </label>
-          <button onclick="speak(getSapaanWaktu() + '. Fitur suara absensi wajah siap digunakan.')" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-lg text-sm font-medium">
-            Tes Suara
-          </button>
+          <button onclick="speak(getSapaanWaktu() + '. Fitur suara absensi wajah siap digunakan.')" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold">Tes Suara</button>
         </div>
       </div>
 
-      <div class="grid md:grid-cols-2 gap-4">
-        <div class="relative bg-black rounded-xl overflow-hidden aspect-video flex items-center justify-center">
+      <div class="grid md:grid-cols-2 gap-5">
+        <div class="relative bg-slate-900 rounded-2xl overflow-hidden aspect-video shadow-inner flex items-center justify-center">
           <video id="scanVideo" autoplay muted playsinline class="w-full h-full object-cover"></video>
         </div>
-        <div class="flex flex-col justify-between bg-slate-50 rounded-xl p-4 border">
+        <div class="flex flex-col justify-between bg-slate-50 rounded-2xl p-4 sm:p-5 border border-slate-200">
           <div>
-            <p class="text-sm font-semibold text-slate-500">Status Sistem</p>
-            <p id="scanStatus" class="text-lg font-bold text-blue-700 mt-1">Memuat model AI wajah...</p>
-            <p class="text-xs text-slate-500 mt-2">
-              Anti-Foto aktif: <b>berkedip</b>, <b>tersenyum</b>, atau <b>menoleh</b> di depan kamera untuk mencatat absen.
+            <p class="text-[11px] uppercase tracking-wider font-bold text-slate-400">Status Sistem</p>
+            <p id="scanStatus" class="text-base sm:text-lg font-bold text-blue-700 mt-1">Memuat model AI wajah...</p>
+            <p class="text-xs text-slate-500 mt-2 leading-relaxed">
+              Proteksi Anti-Foto aktif: <b>berkedip</b>, <b>tersenyum</b>, atau <b>menoleh</b> di depan kamera untuk mencatat kehadiran.
             </p>
           </div>
-          <div class="mt-4">
-            <p class="text-xs font-semibold text-slate-500 mb-2">Log Kehadiran Terakhir:</p>
-            <ul id="recentLogs" class="space-y-1 text-sm max-h-40 overflow-y-auto"></ul>
+          <div class="mt-4 pt-3 border-t border-slate-200">
+            <p class="text-xs font-bold text-slate-600 mb-2">Log Kehadiran Terakhir:</p>
+            <ul id="recentLogs" class="space-y-1.5 text-xs max-h-40 overflow-y-auto"></ul>
           </div>
         </div>
       </div>
     </div>
 
     <!-- TAB 2: DATA GURU & REGISTRASI WAJAH -->
-    <div id="tabGuru" class="hidden bg-white rounded-xl shadow p-5">
-      <h3 class="font-bold text-lg mb-3">Data Guru & Registrasi Wajah</h3>
+    <div id="tabGuru" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6">
+      <h3 class="font-bold text-lg text-slate-900 mb-4">Data Guru & Registrasi Wajah</h3>
       <div class="grid md:grid-cols-3 gap-4 mb-5">
-        <div class="bg-slate-50 p-4 rounded-xl border space-y-2">
-          <h4 class="font-semibold text-sm">Tambah Guru / PTK Baru</h4>
-          <input id="inNip" type="text" placeholder="NIP / NUPTK" class="w-full border rounded px-2 py-1.5 text-sm">
-          <input id="inNama" type="text" placeholder="Nama Lengkap & Gelar" class="w-full border rounded px-2 py-1.5 text-sm">
-          <select id="inJabatan" class="w-full border rounded px-2 py-1.5 text-sm">
+        <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-2.5">
+          <h4 class="font-bold text-sm text-slate-800">Tambah Guru / PTK Baru</h4>
+          <input id="inNip" type="text" placeholder="NIP / NUPTK" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white">
+          <input id="inNama" type="text" placeholder="Nama Lengkap & Gelar" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white">
+          <select id="inJabatan" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white">
             <option value="Guru Kelas">Guru Kelas</option>
             <option value="Kepala Sekolah">Kepala Sekolah</option>
             <option value="Guru PJOK">Guru PJOK</option>
@@ -153,52 +158,51 @@
             <option value="Tenaga Kependidikan">Tenaga Kependidikan</option>
             <option value="Operator Sekolah">Operator Sekolah</option>
           </select>
-          <button onclick="addGuru()" class="w-full bg-blue-600 text-white py-1.5 rounded text-sm font-medium">Simpan Data Guru</button>
+          <button onclick="addGuru()" class="w-full bg-blue-700 hover:bg-blue-800 text-white py-2 rounded-xl text-sm font-semibold transition">Simpan Data Guru</button>
         </div>
-        <div class="md:col-span-2 bg-slate-50 p-4 rounded-xl border flex flex-col gap-3">
+        <div class="md:col-span-2 bg-slate-50 p-4 rounded-2xl border border-slate-200 flex flex-col gap-3">
           <div class="flex flex-wrap justify-between items-center gap-2">
-            <span class="font-semibold text-sm" id="regLabel">Pilih guru di tabel untuk rekam wajah</span>
+            <span class="font-semibold text-sm text-slate-700" id="regLabel">Pilih guru di tabel untuk rekam wajah</span>
             <div class="flex gap-2">
-              <button onclick="startCamera('regVideo')" class="bg-emerald-600 text-white px-3 py-1 rounded text-xs">Nyalakan Kamera</button>
-              <button onclick="captureFace()" class="bg-blue-600 text-white px-3 py-1 rounded text-xs">Rekam & Simpan Wajah</button>
+              <button onclick="startCamera('regVideo')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-xl text-xs font-semibold">Nyalakan Kamera</button>
+              <button onclick="captureFace()" class="bg-blue-700 hover:bg-blue-800 text-white px-3 py-1.5 rounded-xl text-xs font-semibold">Rekam & Simpan Wajah</button>
             </div>
           </div>
-          <!-- Kamera proporsional 16:9 (tidak gepeng) -->
-          <div class="w-full max-w-md mx-auto aspect-video bg-black rounded-lg overflow-hidden">
+          <div class="w-full max-w-md mx-auto aspect-video bg-slate-900 rounded-xl overflow-hidden shadow-inner">
             <video id="regVideo" autoplay muted playsinline class="w-full h-full object-cover"></video>
           </div>
         </div>
       </div>
-      <div class="overflow-x-auto">
+      <div class="overflow-x-auto rounded-xl border border-slate-200">
         <table class="w-full text-sm border-collapse">
           <thead>
-            <tr class="bg-slate-200 text-left">
-              <th class="p-2 border">NIP / NUPTK</th>
-              <th class="p-2 border">Nama Lengkap</th>
-              <th class="p-2 border">Jabatan</th>
-              <th class="p-2 border">Status Wajah</th>
-              <th class="p-2 border text-center">Aksi / Input Manual</th>
+            <tr class="bg-slate-100 text-slate-700 text-left text-xs uppercase tracking-wide">
+              <th class="p-3 border-b">NIP / NUPTK</th>
+              <th class="p-3 border-b">Nama Lengkap</th>
+              <th class="p-3 border-b">Jabatan</th>
+              <th class="p-3 border-b">Status Wajah</th>
+              <th class="p-3 border-b text-center">Aksi / Input Manual</th>
             </tr>
           </thead>
-          <tbody id="tbodyGuru"></tbody>
+          <tbody id="tbodyGuru" class="divide-y divide-slate-100"></tbody>
         </table>
       </div>
     </div>
 
-    <!-- TAB 3: REKAP ABSENSI GURU -->
-    <div id="tabRekap" class="hidden bg-white rounded-xl shadow p-5 print-area">
-      <div class="no-print flex flex-wrap justify-between items-center gap-3 mb-4 pb-3 border-b">
-        <h3 class="font-bold text-lg">Rekap Absensi Guru</h3>
+    <!-- TAB 3: REKAP ABSENSI (RINGKAS: NO, NAMA, HADIR, IZIN, ALPA) -->
+    <div id="tabRekap" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6 print-area">
+      <div class="no-print flex flex-wrap justify-between items-center gap-3 mb-5 pb-4 border-b border-slate-200">
+        <h3 class="font-bold text-lg text-slate-900">Rekap Absensi Guru</h3>
         <div class="flex flex-wrap items-center gap-2">
-          <div class="flex items-center gap-1 text-sm">
-            <label for="rekapMulai" class="text-xs font-medium text-slate-600">Dari:</label>
-            <input id="rekapMulai" type="date" class="border rounded px-2 py-1 text-sm">
+          <div class="flex items-center gap-1 text-xs">
+            <label for="rekapMulai" class="font-semibold text-slate-600">Dari:</label>
+            <input id="rekapMulai" type="date" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs sm:text-sm bg-white">
           </div>
-          <div class="flex items-center gap-1 text-sm">
-            <label for="rekapSampai" class="text-xs font-medium text-slate-600">Sampai:</label>
-            <input id="rekapSampai" type="date" class="border rounded px-2 py-1 text-sm">
+          <div class="flex items-center gap-1 text-xs">
+            <label for="rekapSampai" class="font-semibold text-slate-600">Sampai:</label>
+            <input id="rekapSampai" type="date" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs sm:text-sm bg-white">
           </div>
-          <select id="rekapJabatan" class="border rounded px-2 py-1 text-sm">
+          <select id="rekapJabatan" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs sm:text-sm bg-white">
             <option value="Semua">Semua Jabatan</option>
             <option value="Kepala Sekolah">Kepala Sekolah</option>
             <option value="Guru Kelas">Guru Kelas</option>
@@ -208,27 +212,26 @@
             <option value="Tenaga Kependidikan">Tenaga Kependidikan</option>
             <option value="Operator Sekolah">Operator Sekolah</option>
           </select>
-          <button onclick="loadRekap()" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded text-sm font-medium">Tampilkan</button>
-          <button onclick="window.print()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded text-sm font-medium">Cetak A4</button>
-          <button onclick="exportRekapExcel()" class="bg-green-700 hover:bg-green-800 text-white px-3 py-1.5 rounded text-sm font-medium">Export Excel</button>
-          <button onclick="exportRekapCSV()" class="bg-slate-600 hover:bg-slate-700 text-white px-3 py-1.5 rounded text-sm font-medium">CSV</button>
+          <button onclick="loadRekap()" class="bg-blue-700 hover:bg-blue-800 text-white px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold">Tampilkan</button>
+          <button onclick="window.print()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold">Cetak A4</button>
+          <button onclick="exportRekapExcel()" class="bg-green-700 hover:bg-green-800 text-white px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold">Export Excel</button>
         </div>
       </div>
 
       <!-- KOP SURAT RESMI SEKOLAH (GARIS GANDA) -->
-      <div class="kop-surat mb-4">
+      <div class="kop-surat mb-5">
         <div class="flex items-center justify-between gap-4 pb-2 border-b-[3px] border-black">
           <div class="w-20 h-20 flex-shrink-0 flex items-center justify-center">
             <img src="logo.png" alt="Logo SDN 2 Pringgabaya Utara" class="w-20 h-20 object-contain" onerror="this.style.display='none'" />
           </div>
           <div class="flex-1 text-center leading-tight text-black">
-            <p class="text-sm md:text-base font-semibold uppercase tracking-wide">Pemerintah Kabupaten Lombok Timur</p>
-            <p class="text-sm md:text-base font-semibold uppercase tracking-wide">Dinas Pendidikan dan Kebudayaan</p>
-            <h1 class="text-lg md:text-xl font-bold uppercase tracking-wider mt-0.5">SD Negeri 2 Pringgabaya Utara</h1>
+            <p class="text-sm font-semibold uppercase tracking-wide">Pemerintah Kabupaten Lombok Timur</p>
+            <p class="text-sm font-semibold uppercase tracking-wide">Dinas Pendidikan dan Kebudayaan</p>
+            <h1 class="text-lg sm:text-xl font-bold uppercase tracking-wider mt-0.5">SD Negeri 2 Pringgabaya Utara</h1>
             <p class="text-xs mt-1">Alamat: Desa Pringgabaya Utara, Kec. Pringgabaya, Kab. Lombok Timur, NTB</p>
             <p class="text-xs">Website: sdn2pringgabayautara.sch.id &bull; Telp: 081997907666</p>
           </div>
-          <div class="w-20 flex-shrink-0"></div>
+          <div class="w-20 flex-shrink-0 hidden sm:block"></div>
         </div>
         <div class="border-b border-black mt-[2px]"></div>
       </div>
@@ -238,48 +241,45 @@
         <p class="text-xs text-slate-600 mt-1" id="rekapSubtitle"></p>
       </div>
 
+      <!-- TABEL REKAP 5 KOLOM: NO, NAMA, HADIR, IZIN, ALPA -->
       <div class="overflow-x-auto">
-        <table class="w-full text-xs border-collapse">
+        <table class="w-full text-sm border-collapse border border-black">
           <thead>
-            <tr class="bg-slate-100">
-              <th class="border p-1.5 w-10">No</th>
-              <th class="border p-1.5">Tanggal</th>
-              <th class="border p-1.5">Masuk</th>
-              <th class="border p-1.5">Pulang</th>
-              <th class="border p-1.5">NIP / NUPTK</th>
-              <th class="border p-1.5 text-left">Nama Lengkap</th>
-              <th class="border p-1.5">Jabatan</th>
-              <th class="border p-1.5">Status</th>
-              <th class="border p-1.5">Petugas</th>
+            <tr class="bg-slate-100 text-black font-bold">
+              <th class="border border-black p-2 w-12 text-center">No</th>
+              <th class="border border-black p-2 text-left">Nama</th>
+              <th class="border border-black p-2 w-24 text-center">Hadir</th>
+              <th class="border border-black p-2 w-24 text-center">Izin</th>
+              <th class="border border-black p-2 w-24 text-center">Alpa</th>
             </tr>
           </thead>
           <tbody id="tbodyRekap"></tbody>
+          <tfoot>
+            <tr class="bg-slate-50 font-bold text-black">
+              <td colspan="2" class="border border-black p-2 text-right uppercase text-xs">Jumlah Total</td>
+              <td id="sumHadir" class="border border-black p-2 text-center">0</td>
+              <td id="sumIzin" class="border border-black p-2 text-center">0</td>
+              <td id="sumAlpa" class="border border-black p-2 text-center">0</td>
+            </tr>
+          </tfoot>
         </table>
       </div>
 
-      <!-- RINGKASAN TOTAL KEHADIRAN (H/S/I/A) -->
-      <div class="mt-3 grid grid-cols-4 gap-2 text-center text-xs font-bold break-inside-avoid">
-        <div class="border border-emerald-300 bg-emerald-50 text-emerald-800 rounded p-2">Hadir: <span id="sumHadir">0</span></div>
-        <div class="border border-amber-300 bg-amber-50 text-amber-800 rounded p-2">Sakit: <span id="sumSakit">0</span></div>
-        <div class="border border-sky-300 bg-sky-50 text-sky-800 rounded p-2">Izin: <span id="sumIzin">0</span></div>
-        <div class="border border-red-300 bg-red-50 text-red-800 rounded p-2">Alpa: <span id="sumAlpa">0</span></div>
-      </div>
-
-      <!-- BLOK TANDA TANGAN OTOMATIS -->
-      <div class="mt-10 grid grid-cols-2 gap-8 text-sm break-inside-avoid">
+      <!-- BLOK TANDA TANGAN RESMI: KEPALA SEKOLAH & ADMINISTRATOR DENGAN NIP -->
+      <div class="mt-10 grid grid-cols-2 gap-8 text-sm text-black break-inside-avoid">
         <div class="text-center">
           <p>Mengetahui,</p>
-          <p>Kepala Sekolah</p>
+          <p class="font-semibold">Kepala Sekolah</p>
           <div class="h-20"></div>
           <p class="font-bold underline">Deni Sulistiawan, S.Pd.</p>
-          <p class="text-xs">SDN 2 Pringgabaya Utara</p>
+          <p class="text-xs mt-0.5">NIP. 19880411 202012 1 004</p>
         </div>
         <div class="text-center">
           <p id="ttdTanggal">Pringgabaya Utara, ...</p>
-          <p id="ttdJabatan">Petugas Piket,</p>
+          <p class="font-semibold">Administrator,</p>
           <div class="h-20"></div>
-          <p id="ttdNamaPetugas" class="font-bold underline">........................................</p>
-          <p class="text-xs">E-Absen Guru</p>
+          <p id="ttdNamaAdmin" class="font-bold underline">Administrator Sekolah</p>
+          <p id="ttdNipAdmin" class="text-xs mt-0.5">NIP. -</p>
         </div>
       </div>
     </div>
@@ -287,8 +287,8 @@
     <!-- TAB 4: ADMIN, PIKET & PENGATURAN JAM -->
     <div id="tabAdmin" class="hidden space-y-5">
       <!-- Bagian A: Pengaturan Jam Masuk, Toleransi & Pulang -->
-      <div class="bg-white rounded-xl shadow p-5">
-        <h3 class="font-bold text-lg mb-3">1. Pengaturan Jam Masuk, Toleransi & Jam Pulang</h3>
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+        <h3 class="font-bold text-lg text-slate-900 mb-3">1. Pengaturan Jam Masuk, Toleransi & Jam Pulang</h3>
         <div class="space-y-4 text-sm">
           <div class="p-4 rounded-xl border bg-slate-50 grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <div class="sm:col-span-2 lg:col-span-4 font-semibold text-slate-800">Senin – Kamis</div>
@@ -314,53 +314,53 @@
             <div><label class="text-xs text-slate-600">Jam Pulang</label><input type="time" id="sabPulang" class="w-full border rounded-lg px-3 py-1.5 bg-white"></div>
           </div>
 
-          <button onclick="saveJadwal()" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-lg font-semibold text-sm">
+          <button onclick="saveJadwal()" class="bg-blue-700 hover:bg-blue-800 text-white px-5 py-2 rounded-xl font-semibold text-sm">
             Simpan Pengaturan Jam & Toleransi
           </button>
         </div>
       </div>
 
       <!-- Bagian B: Manajemen User -->
-      <div class="bg-white rounded-xl shadow p-5">
-        <h3 class="font-bold text-lg mb-3">2. Manajemen User (Admin & Petugas Piket)</h3>
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+        <h3 class="font-bold text-lg text-slate-900 mb-3">2. Manajemen User (Admin & Petugas Piket)</h3>
         <div class="grid md:grid-cols-4 gap-2 mb-4 bg-slate-50 p-4 rounded-xl border">
-          <input id="uUsername" type="text" placeholder="Username" class="border rounded px-2 py-1.5 text-sm">
-          <input id="uPassword" type="text" placeholder="Password" class="border rounded px-2 py-1.5 text-sm">
-          <input id="uNama" type="text" placeholder="Nama Lengkap" class="border rounded px-2 py-1.5 text-sm">
+          <input id="uUsername" type="text" placeholder="Username" class="border rounded-lg px-2.5 py-1.5 text-sm bg-white">
+          <input id="uPassword" type="text" placeholder="Password" class="border rounded-lg px-2.5 py-1.5 text-sm bg-white">
+          <input id="uNama" type="text" placeholder="Nama Lengkap" class="border rounded-lg px-2.5 py-1.5 text-sm bg-white">
           <div class="flex gap-2">
-            <select id="uRole" class="border rounded px-2 py-1.5 text-sm w-1/2">
+            <select id="uRole" class="border rounded-lg px-2 py-1.5 text-sm w-1/2 bg-white">
               <option value="Petugas Piket">Petugas Piket</option>
               <option value="Admin">Admin</option>
             </select>
-            <input id="uJabatan" type="text" value="Guru Piket" placeholder="Jabatan" class="border rounded px-2 py-1.5 text-sm w-1/2">
+            <input id="uJabatan" type="text" value="Guru Piket" placeholder="Jabatan" class="border rounded-lg px-2 py-1.5 text-sm w-1/2 bg-white">
           </div>
-          <button onclick="saveUser()" class="md:col-span-4 bg-amber-500 hover:bg-amber-600 text-white py-2 rounded text-sm font-semibold">Simpan / Update User</button>
+          <button onclick="saveUser()" class="md:col-span-4 bg-amber-500 hover:bg-amber-600 text-white py-2 rounded-xl text-sm font-semibold">Simpan / Update User</button>
         </div>
-        <div class="overflow-x-auto">
+        <div class="overflow-x-auto rounded-xl border border-slate-200">
           <table class="w-full text-sm border-collapse">
             <thead>
-              <tr class="bg-slate-200 text-left">
-                <th class="p-2 border">Username</th>
-                <th class="p-2 border">Password</th>
-                <th class="p-2 border">Nama Lengkap</th>
-                <th class="p-2 border">Role</th>
-                <th class="p-2 border">Jabatan</th>
-                <th class="p-2 border text-center">Aksi</th>
+              <tr class="bg-slate-100 text-left text-xs uppercase">
+                <th class="p-2.5 border-b">Username</th>
+                <th class="p-2.5 border-b">Password</th>
+                <th class="p-2.5 border-b">Nama Lengkap</th>
+                <th class="p-2.5 border-b">Role</th>
+                <th class="p-2.5 border-b">Jabatan</th>
+                <th class="p-2.5 border-b text-center">Aksi</th>
               </tr>
             </thead>
-            <tbody id="tbodyUsers"></tbody>
+            <tbody id="tbodyUsers" class="divide-y divide-slate-100"></tbody>
           </table>
         </div>
       </div>
 
       <!-- Bagian C: Jadwal Piket Harian (1 - 3 Orang) -->
-      <div class="bg-white rounded-xl shadow p-5">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
         <div class="flex flex-wrap justify-between items-center mb-3 gap-2">
-          <h3 class="font-bold text-lg">3. Jadwal Petugas Piket Harian (1–3 Orang per Hari)</h3>
+          <h3 class="font-bold text-lg text-slate-900">3. Jadwal Petugas Piket Harian (1–3 Orang per Hari)</h3>
           <span id="badgeHariIni" class="text-xs font-semibold bg-blue-100 text-blue-700 px-3 py-1 rounded-full"></span>
         </div>
         <div class="grid md:grid-cols-4 gap-2 mb-4 bg-blue-50 p-4 rounded-xl border border-blue-200">
-          <select id="piketHari" class="border rounded px-2 py-1.5 text-sm font-medium">
+          <select id="piketHari" class="border rounded-lg px-2.5 py-1.5 text-sm font-medium bg-white">
             <option value="Senin">Senin</option>
             <option value="Selasa">Selasa</option>
             <option value="Rabu">Rabu</option>
@@ -368,20 +368,20 @@
             <option value="Jumat">Jumat</option>
             <option value="Sabtu">Sabtu</option>
           </select>
-          <input id="piketU1" type="text" placeholder="Username Petugas 1 (Wajib)" class="border rounded px-2 py-1.5 text-sm">
-          <input id="piketU2" type="text" placeholder="Username Petugas 2 (Opsional)" class="border rounded px-2 py-1.5 text-sm">
-          <input id="piketU3" type="text" placeholder="Username Petugas 3 (Opsional)" class="border rounded px-2 py-1.5 text-sm">
-          <button onclick="savePiket()" class="md:col-span-4 bg-blue-600 hover:bg-blue-700 text-white py-2 rounded text-sm font-semibold">Simpan Jadwal Piket</button>
+          <input id="piketU1" type="text" placeholder="Username Petugas 1 (Wajib)" class="border rounded-lg px-2.5 py-1.5 text-sm bg-white">
+          <input id="piketU2" type="text" placeholder="Username Petugas 2 (Opsional)" class="border rounded-lg px-2.5 py-1.5 text-sm bg-white">
+          <input id="piketU3" type="text" placeholder="Username Petugas 3 (Opsional)" class="border rounded-lg px-2.5 py-1.5 text-sm bg-white">
+          <button onclick="savePiket()" class="md:col-span-4 bg-blue-700 hover:bg-blue-800 text-white py-2 rounded-xl text-sm font-semibold">Simpan Jadwal Piket</button>
         </div>
-        <div class="overflow-x-auto">
+        <div class="overflow-x-auto rounded-xl border border-slate-200">
           <table class="w-full text-sm border-collapse">
             <thead>
-              <tr class="bg-slate-200 text-left">
-                <th class="p-2 border w-32">Hari</th>
-                <th class="p-2 border">Petugas Piket Terjadwal</th>
+              <tr class="bg-slate-100 text-left text-xs uppercase">
+                <th class="p-2.5 border-b w-32">Hari</th>
+                <th class="p-2.5 border-b">Petugas Piket Terjadwal</th>
               </tr>
             </thead>
-            <tbody id="tbodyPiket"></tbody>
+            <tbody id="tbodyPiket" class="divide-y divide-slate-100"></tbody>
           </table>
         </div>
       </div>
@@ -390,12 +390,12 @@
 
 <script>
 // ================= GANTI URL DI BAWAH =================
-const API_URL = "https://script.google.com/macros/s/AKfycbwWUJWskYBzrtJkA39qV6_nUJReDDTjAQIOtGhjE1rAmd5qhgyasWaV1DmLwYpS2K9ycQ/exec";
+const API_URL = "GANTI_DENGAN_URL_WEB_APP_ANDA";
 // ======================================================
 
 let currentUser = null;
 let dataGuru = [];
-let lastRekapData = [];
+let lastSummaryRows = [];
 let dataJadwal = {
   regMasuk: "07:00", regToleransi: 15, regMulaiPulang: "13:00", regPulang: "15:00",
   jumMasuk: "07:00", jumToleransi: 15, jumMulaiPulang: "11:00", jumPulang: "11:30",
@@ -416,6 +416,15 @@ if ("speechSynthesis" in window) {
   window.speechSynthesis.onvoiceschanged = () => {
     cachedVoices = window.speechSynthesis.getVoices();
   };
+}
+
+// Helper pembersih format jam agar tidak muncul "Sat Dec 30 1899..."
+function formatJam(val) {
+  if (!val) return "00:00";
+  const s = String(val).trim();
+  const match = s.match(/(\d{1,2}):(\d{2})/);
+  if (match) return `${match[1].padStart(2, "0")}:${match[2]}`;
+  return s;
 }
 
 function openLoginModal() {
@@ -479,7 +488,7 @@ function updateInfoJadwalAktif() {
     ? { label: "Sabtu", m: dataJadwal.sabMasuk, t: dataJadwal.sabToleransi, mp: dataJadwal.sabMulaiPulang, p: dataJadwal.sabPulang }
     : { label: "Senin–Kamis", m: dataJadwal.regMasuk, t: dataJadwal.regToleransi, mp: dataJadwal.regMulaiPulang, p: dataJadwal.regPulang };
   document.getElementById("infoJadwalAktif").textContent =
-    `Jadwal ${j.label}: Masuk ${j.m} (Toleransi ${j.t} mnt) • Mulai Pulang ${j.mp} • Pulang ${j.p}`;
+    `Jadwal ${j.label}: Masuk ${formatJam(j.m)} (Toleransi ${j.t} mnt) • Mulai Pulang ${formatJam(j.mp)} • Pulang ${formatJam(j.p)}`;
 }
 
 async function doLogin() {
@@ -518,6 +527,16 @@ function logout() {
 function showTab(tab) {
   stopCamera();
   ["tabScan", "tabGuru", "tabRekap", "tabAdmin"].forEach(id => document.getElementById(id).classList.add("hidden"));
+  document.querySelectorAll(".nav-btn").forEach(btn => {
+    if (btn.id !== "btnTabAdmin") {
+      btn.className = "nav-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition";
+    }
+  });
+  const activeNav = document.getElementById("nav-" + tab);
+  if (activeNav) {
+    activeNav.className = "nav-btn bg-blue-700 text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold shadow-sm transition";
+  }
+
   if (tab === "scan") document.getElementById("tabScan").classList.remove("hidden");
   if (tab === "guru") { document.getElementById("tabGuru").classList.remove("hidden"); loadGuru(); }
   if (tab === "rekap") { document.getElementById("tabRekap").classList.remove("hidden"); loadRekap(); }
@@ -545,7 +564,6 @@ function stopCamera() {
   }
 }
 
-// Liveness helpers (Anti-Foto)
 function dist(p1, p2) { return Math.hypot(p1.x - p2.x, p1.y - p2.y); }
 function getEAR(eye) { return (dist(eye[1], eye[5]) + dist(eye[2], eye[4])) / (2.0 * dist(eye[0], eye[3])); }
 function isHeadTurned(landmarks) {
@@ -567,21 +585,21 @@ async function loadGuru() {
         labeled.push(new faceapi.LabeledFaceDescriptors(`${g.nip}|${g.nama}|${g.jabatan}`, [new Float32Array(g.descriptor)]));
       }
       html += `
-        <tr>
-          <td class="p-2 border">${g.nip}</td>
-          <td class="p-2 border font-medium">${g.nama}</td>
-          <td class="p-2 border">${g.jabatan}</td>
-          <td class="p-2 border">${g.descriptor ? '<span class="text-emerald-600 font-semibold">Terdaftar</span>' : '<span class="text-red-500">Belum Ada</span>'}</td>
-          <td class="p-2 border text-center space-x-1">
-            <button onclick="selectReg('${g.nip}', '${g.nama.replace(/'/g, "")}')" class="bg-blue-500 text-white px-2 py-1 rounded text-xs">Wajah</button>
-            <button onclick="manualAbsen('${g.nip}', '${g.nama.replace(/'/g, "")}', '${g.jabatan}', 'Sakit')" class="bg-amber-500 text-white px-2 py-1 rounded text-xs">S</button>
-            <button onclick="manualAbsen('${g.nip}', '${g.nama.replace(/'/g, "")}', '${g.jabatan}', 'Izin')" class="bg-sky-500 text-white px-2 py-1 rounded text-xs">I</button>
-            <button onclick="manualAbsen('${g.nip}', '${g.nama.replace(/'/g, "")}', '${g.jabatan}', 'Alpa')" class="bg-red-500 text-white px-2 py-1 rounded text-xs">A</button>
-            <button onclick="deleteGuru('${g.nip}', '${g.nama.replace(/'/g, "")}')" class="bg-slate-600 text-white px-2 py-1 rounded text-xs">Hapus</button>
+        <tr class="hover:bg-slate-50">
+          <td class="p-3 font-mono text-xs">${g.nip}</td>
+          <td class="p-3 font-semibold text-slate-800">${g.nama}</td>
+          <td class="p-3 text-slate-600">${g.jabatan}</td>
+          <td class="p-3">${g.descriptor ? '<span class="bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full text-xs font-semibold">Terdaftar</span>' : '<span class="bg-red-50 text-red-600 border border-red-200 px-2 py-0.5 rounded-full text-xs font-semibold">Belum Ada</span>'}</td>
+          <td class="p-3 text-center space-x-1 whitespace-nowrap">
+            <button onclick="selectReg('${g.nip}', '${g.nama.replace(/'/g, "")}')" class="bg-blue-600 hover:bg-blue-700 text-white px-2.5 py-1 rounded-lg text-xs font-semibold">Wajah</button>
+            <button onclick="manualAbsen('${g.nip}', '${g.nama.replace(/'/g, "")}', '${g.jabatan}', 'Sakit')" class="bg-amber-500 text-white px-2 py-1 rounded-lg text-xs font-semibold">S</button>
+            <button onclick="manualAbsen('${g.nip}', '${g.nama.replace(/'/g, "")}', '${g.jabatan}', 'Izin')" class="bg-sky-500 text-white px-2 py-1 rounded-lg text-xs font-semibold">I</button>
+            <button onclick="manualAbsen('${g.nip}', '${g.nama.replace(/'/g, "")}', '${g.jabatan}', 'Alpa')" class="bg-red-500 text-white px-2 py-1 rounded-lg text-xs font-semibold">A</button>
+            <button onclick="deleteGuru('${g.nip}', '${g.nama.replace(/'/g, "")}')" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-2 py-1 rounded-lg text-xs font-semibold">Hapus</button>
           </td>
         </tr>`;
     });
-    document.getElementById("tbodyGuru").innerHTML = html || `<tr><td colspan="5" class="p-3 text-center text-slate-400">Belum ada data guru</td></tr>`;
+    document.getElementById("tbodyGuru").innerHTML = html || `<tr><td colspan="5" class="p-4 text-center text-slate-400">Belum ada data guru</td></tr>`;
     faceMatcher = labeled.length ? new faceapi.FaceMatcher(labeled, 0.48) : null;
   }
 }
@@ -704,7 +722,7 @@ function startScanning() {
 
 function addRecentLog(text) {
   const li = document.createElement("li");
-  li.className = "bg-emerald-50 border border-emerald-200 px-2 py-1 rounded text-emerald-700 font-medium";
+  li.className = "bg-emerald-50 border border-emerald-200 px-2.5 py-1.5 rounded-lg text-emerald-800 font-medium";
   li.textContent = `${new Date().toLocaleTimeString("id-ID")} - ${text}`;
   document.getElementById("recentLogs").prepend(li);
 }
@@ -715,18 +733,7 @@ async function manualAbsen(nip, nama, jabatan, status) {
   speak(`${nama}, status ${status}`);
 }
 
-function hitungRingkasan(data) {
-  let h = 0, s = 0, i = 0, a = 0;
-  (data || []).forEach(r => {
-    const st = String(r.status || "").trim().toLowerCase();
-    if (st.includes("hadir")) h++;
-    else if (st.includes("sakit")) s++;
-    else if (st.includes("izin")) i++;
-    else if (st.includes("alpa") || st.includes("alpha")) a++;
-  });
-  return { h, s, i, a };
-}
-
+// Rekap dikelompokkan per guru menjadi 5 kolom: No, Nama, Hadir, Izin, Alpa
 async function loadRekap() {
   const startDate = document.getElementById("rekapMulai").value;
   const endDate = document.getElementById("rekapSampai").value;
@@ -741,87 +748,74 @@ async function loadRekap() {
 
   const tglCetak = new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
   document.getElementById("ttdTanggal").textContent = `Pringgabaya Utara, ${tglCetak}`;
+
   if (currentUser) {
-    document.getElementById("ttdJabatan").textContent = currentUser.role === "Admin" ? "Administrator," : "Petugas Piket,";
-    document.getElementById("ttdNamaPetugas").textContent = currentUser.nama;
+    document.getElementById("ttdNamaAdmin").textContent = currentUser.nama;
+    const matchGuru = dataGuru.find(g => g.nama.toLowerCase() === currentUser.nama.toLowerCase());
+    document.getElementById("ttdNipAdmin").textContent = matchGuru ? `NIP. ${matchGuru.nip}` : "NIP. -";
   }
 
   const res = await callApi({ action: "getRekap", startDate, endDate, jabatan });
   if (res.status === "success") {
-    lastRekapData = res.data;
-    const total = hitungRingkasan(res.data);
-    document.getElementById("sumHadir").textContent = total.h;
-    document.getElementById("sumSakit").textContent = total.s;
-    document.getElementById("sumIzin").textContent = total.i;
-    document.getElementById("sumAlpa").textContent = total.a;
+    const map = {};
+    (res.data || []).forEach(r => {
+      const key = r.nip || r.nama;
+      if (!map[key]) map[key] = { nama: r.nama, hadir: 0, izin: 0, alpa: 0 };
+      const st = String(r.status || "").trim().toLowerCase();
+      if (st.includes("hadir")) map[key].hadir++;
+      else if (st.includes("izin") || st.includes("sakit")) map[key].izin++;
+      else if (st.includes("alpa") || st.includes("alpha")) map[key].alpa++;
+    });
 
-    document.getElementById("tbodyRekap").innerHTML = res.data.map((r, idx) => `
-      <tr>
-        <td class="border p-1.5 text-center">${idx + 1}</td>
-        <td class="border p-1.5 text-center">${r.tanggal}</td>
-        <td class="border p-1.5 text-center">${r.masuk}</td>
-        <td class="border p-1.5 text-center">${r.pulang}</td>
-        <td class="border p-1.5 text-center">${r.nip}</td>
-        <td class="border p-1.5">${r.nama}</td>
-        <td class="border p-1.5 text-center">${r.jabatan}</td>
-        <td class="border p-1.5 text-center font-semibold">${r.status}</td>
-        <td class="border p-1.5 text-center">${r.dicatatOleh || "-"}</td>
-      </tr>`).join("") || `<tr><td colspan="9" class="p-3 text-center text-slate-400">Belum ada data pada rentang tanggal ini</td></tr>`;
+    lastSummaryRows = Object.values(map);
+    let totH = 0, totI = 0, totA = 0;
+
+    document.getElementById("tbodyRekap").innerHTML = lastSummaryRows.map((row, idx) => {
+      totH += row.hadir;
+      totI += row.izin;
+      totA += row.alpa;
+      return `
+        <tr>
+          <td class="border border-black p-2 text-center">${idx + 1}</td>
+          <td class="border border-black p-2 font-medium">${row.nama}</td>
+          <td class="border border-black p-2 text-center">${row.hadir}</td>
+          <td class="border border-black p-2 text-center">${row.izin}</td>
+          <td class="border border-black p-2 text-center">${row.alpa}</td>
+        </tr>`;
+    }).join("") || `<tr><td colspan="5" class="border border-black p-4 text-center text-slate-400">Belum ada data pada rentang tanggal ini</td></tr>`;
+
+    document.getElementById("sumHadir").textContent = totH;
+    document.getElementById("sumIzin").textContent = totI;
+    document.getElementById("sumAlpa").textContent = totA;
   }
 }
 
 function exportRekapExcel() {
-  if (!lastRekapData || lastRekapData.length === 0) return alert("Belum ada data rekap untuk diunduh!");
+  if (!lastSummaryRows || lastSummaryRows.length === 0) return alert("Belum ada data rekap untuk diunduh!");
   const startDate = document.getElementById("rekapMulai").value || "Awal";
   const endDate = document.getElementById("rekapSampai").value || "Sekarang";
   const jabatan = document.getElementById("rekapJabatan").value || "Semua";
-  const total = hitungRingkasan(lastRekapData);
 
-  const rows = lastRekapData.map((r, i) => ({
-    "No": i + 1, "Tanggal": r.tanggal, "Masuk": r.masuk, "Pulang": r.pulang,
-    "NIP / NUPTK": String(r.nip), "Nama Lengkap": r.nama, "Jabatan": r.jabatan,
-    "Status": r.status, "Dicatat Oleh": r.dicatatOleh || "-"
+  const rows = lastSummaryRows.map((r, i) => ({
+    "No": i + 1,
+    "Nama": r.nama,
+    "Hadir": r.hadir,
+    "Izin": r.izin,
+    "Alpa": r.alpa
   }));
 
-  rows.push({});
-  rows.push({ "Nama Lengkap": "RINGKASAN TOTAL", "Status": "JUMLAH" });
-  rows.push({ "Nama Lengkap": "Total Hadir", "Status": total.h });
-  rows.push({ "Nama Lengkap": "Total Sakit", "Status": total.s });
-  rows.push({ "Nama Lengkap": "Total Izin", "Status": total.i });
-  rows.push({ "Nama Lengkap": "Total Alpa", "Status": total.a });
-
   const ws = XLSX.utils.json_to_sheet(rows);
-  ws["!cols"] = [{ wch: 5 }, { wch: 13 }, { wch: 10 }, { wch: 10 }, { wch: 20 }, { wch: 30 }, { wch: 18 }, { wch: 18 }, { wch: 24 }];
+  ws["!cols"] = [{ wch: 6 }, { wch: 34 }, { wch: 10 }, { wch: 10 }, { wch: 10 }];
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, "Rekap Absensi Guru");
   XLSX.writeFile(wb, `Rekap_Absensi_Guru_${jabatan.replace(/\s+/g, "_")}_${startDate}_sd_${endDate}.xlsx`);
 }
 
-function exportRekapCSV() {
-  if (!lastRekapData || lastRekapData.length === 0) return alert("Belum ada data rekap untuk diunduh!");
-  const startDate = document.getElementById("rekapMulai").value || "Awal";
-  const endDate = document.getElementById("rekapSampai").value || "Sekarang";
-  const jabatan = document.getElementById("rekapJabatan").value || "Semua";
-
-  const headers = ["No", "Tanggal", "Masuk", "Pulang", "NIP / NUPTK", "Nama Lengkap", "Jabatan", "Status", "Dicatat Oleh"];
-  const csvRows = [
-    headers.join(","),
-    ...lastRekapData.map((r, i) => [
-      i + 1, `"${r.tanggal}"`, `"${r.masuk}"`, `"${r.pulang}"`, `"'${r.nip}"`,
-      `"${String(r.nama).replace(/"/g, '""')}"`, `"${r.jabatan}"`, `"${r.status}"`,
-      `"${String(r.dicatatOleh || "-").replace(/"/g, '""')}"`
-    ].join(","))
-  ];
-  const blob = new Blob([csvRows.join("\n")], { type: "text/csv;charset=utf-8;" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = `Rekap_Absensi_Guru_${jabatan.replace(/\s+/g, "_")}_${startDate}_sd_${endDate}.csv`;
-  a.click();
-}
-
 // ============== JADWAL, USER & PIKET ==============
 function fillJadwalForm() {
-  ["regMasuk","regToleransi","regMulaiPulang","regPulang","jumMasuk","jumToleransi","jumMulaiPulang","jumPulang","sabMasuk","sabToleransi","sabMulaiPulang","sabPulang"]
+  ["regMasuk","regMulaiPulang","regPulang","jumMasuk","jumMulaiPulang","jumPulang","sabMasuk","sabMulaiPulang","sabPulang"]
+    .forEach(id => { if (document.getElementById(id)) document.getElementById(id).value = formatJam(dataJadwal[id]); });
+  ["regToleransi","jumToleransi","sabToleransi"]
     .forEach(id => { if (document.getElementById(id)) document.getElementById(id).value = dataJadwal[id]; });
 }
 
@@ -850,15 +844,15 @@ async function loadUsers() {
   const res = await callApi({ action: "getUsers" });
   if (res.status === "success") {
     document.getElementById("tbodyUsers").innerHTML = res.data.map(u => `
-      <tr>
-        <td class="p-2 border">${u.username}</td>
-        <td class="p-2 border">${u.password}</td>
-        <td class="p-2 border">${u.nama}</td>
-        <td class="p-2 border">${u.role}</td>
-        <td class="p-2 border">${u.jabatan}</td>
-        <td class="p-2 border text-center space-x-1">
-          <button onclick="editUser('${u.username}','${u.password}','${u.nama}','${u.role}','${u.jabatan}')" class="bg-blue-500 text-white px-2 py-1 rounded text-xs">Edit</button>
-          ${u.username !== "admin" ? `<button onclick="deleteUser('${u.username}')" class="bg-red-500 text-white px-2 py-1 rounded text-xs">Hapus</button>` : ""}
+      <tr class="hover:bg-slate-50">
+        <td class="p-2.5">${u.username}</td>
+        <td class="p-2.5">${u.password}</td>
+        <td class="p-2.5 font-medium">${u.nama}</td>
+        <td class="p-2.5">${u.role}</td>
+        <td class="p-2.5">${u.jabatan}</td>
+        <td class="p-2.5 text-center space-x-1">
+          <button onclick="editUser('${u.username}','${u.password}','${u.nama}','${u.role}','${u.jabatan}')" class="bg-blue-600 text-white px-2.5 py-1 rounded-lg text-xs">Edit</button>
+          ${u.username !== "admin" ? `<button onclick="deleteUser('${u.username}')" class="bg-red-500 text-white px-2.5 py-1 rounded-lg text-xs">Hapus</button>` : ""}
         </td>
       </tr>`).join("");
   }
@@ -905,8 +899,8 @@ async function loadPiket() {
     });
     document.getElementById("tbodyPiket").innerHTML = Object.keys(grouped).map(hari => `
       <tr>
-        <td class="p-2 border font-semibold ${hari === res.hariIni ? "bg-blue-50 text-blue-700" : ""}">${hari}</td>
-        <td class="p-2 border">${grouped[hari].length ? grouped[hari].join(", ") : '<span class="text-slate-400">Belum diatur</span>'}</td>
+        <td class="p-2.5 font-semibold ${hari === res.hariIni ? "bg-blue-50 text-blue-700" : ""}">${hari}</td>
+        <td class="p-2.5">${grouped[hari].length ? grouped[hari].join(", ") : '<span class="text-slate-400">Belum diatur</span>'}</td>
       </tr>`).join("");
   }
 }
