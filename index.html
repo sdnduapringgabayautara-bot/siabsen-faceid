@@ -24,9 +24,9 @@
   <!-- HALAMAN UTAMA TERTUTUP (WELCOME SCREEN) -->
   <div id="welcomePage" class="min-h-screen flex items-center justify-center p-6 bg-gradient-to-br from-blue-700 via-blue-800 to-slate-900">
     <div class="text-center max-w-xl w-full bg-white/10 backdrop-blur-md border border-white/20 rounded-3xl p-10 shadow-2xl text-white">
-      <img 
-        src="logo.png" 
-        alt="Logo SDN 2 Pringgabaya Utara" 
+      <img
+        src="logo.png"
+        alt="Logo SDN 2 Pringgabaya Utara"
         class="w-24 h-24 mx-auto mb-5 object-contain drop-shadow-lg"
         onerror="this.style.display='none'; document.getElementById('logoFallback').classList.remove('hidden');"
       />
@@ -42,7 +42,7 @@
     </div>
   </div>
 
-  <!-- MODAL LOGIN (TERTUTUP SECARA DEFAULT) -->
+  <!-- MODAL LOGIN -->
   <div id="loginModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl p-7 w-full max-w-md relative">
       <button onclick="closeLoginModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
@@ -71,20 +71,23 @@
         <h2 class="text-lg font-bold text-blue-700">E-Absen Face ID Guru SDN 2 Pringgabaya Utara</h2>
         <p class="text-xs text-slate-600" id="userInfo"></p>
       </div>
-      <div class="flex flex-wrap gap-2">
+      <div class="flex flex-wrap gap-2 items-center">
         <button onclick="showTab('scan')" class="bg-blue-600 text-white px-3 py-1.5 rounded-lg text-sm font-medium">Scan Wajah</button>
         <button onclick="showTab('guru')" class="bg-slate-200 text-slate-700 hover:bg-slate-300 px-3 py-1.5 rounded-lg text-sm font-medium">Data Guru & Wajah</button>
         <button onclick="showTab('rekap')" class="bg-slate-200 text-slate-700 hover:bg-slate-300 px-3 py-1.5 rounded-lg text-sm font-medium">Rekap Absensi</button>
-        <button id="btnTabAdmin" onclick="showTab('admin')" class="hidden bg-amber-500 hover:bg-amber-600 text-white px-3 py-1.5 rounded-lg text-sm font-medium">Admin & Piket</button>
+        <button id="btnTabAdmin" onclick="showTab('admin')" class="hidden bg-amber-500 hover:bg-amber-600 text-white px-3 py-1.5 rounded-lg text-sm font-medium">Admin, Piket & Jadwal</button>
         <button onclick="logout()" class="bg-red-500 hover:bg-red-600 text-white px-3 py-1.5 rounded-lg text-sm font-medium">Keluar</button>
       </div>
     </div>
 
-    <!-- TAB 1: SCAN WAJAH GURU -->
+    <!-- TAB 1: SCAN WAJAH GURU (ANTI-FOTO + SUARA) -->
     <div id="tabScan" class="bg-white rounded-xl shadow p-5">
       <div class="flex flex-wrap justify-between items-center mb-3 gap-2">
-        <h3 class="font-bold text-lg">Scanner Absensi Face ID Guru</h3>
-        <div class="flex items-center gap-2">
+        <div>
+          <h3 class="font-bold text-lg">Scanner Absensi Face ID Guru (Anti-Foto)</h3>
+          <p id="infoJadwalAktif" class="text-xs text-blue-600 font-medium"></p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
           <select id="filterJabatanScan" onchange="loadGuru()" class="border rounded-lg px-2 py-1 text-sm">
             <option value="Semua">Semua Jabatan</option>
             <option value="Kepala Sekolah">Kepala Sekolah</option>
@@ -97,8 +100,16 @@
           </select>
           <button onclick="startCamera('scanVideo')" class="bg-emerald-600 text-white px-3 py-1.5 rounded-lg text-sm font-medium">Aktifkan Kamera</button>
           <button onclick="stopCamera()" class="bg-slate-400 text-white px-3 py-1.5 rounded-lg text-sm font-medium">Matikan</button>
+          <label class="flex items-center gap-1.5 text-xs font-medium bg-slate-100 border px-2.5 py-1.5 rounded-lg cursor-pointer">
+            <input id="toggleSuara" type="checkbox" checked class="accent-blue-600">
+            Suara
+          </label>
+          <button onclick="speak(getSapaanWaktu() + '. Fitur suara absensi wajah siap digunakan.')" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-lg text-sm font-medium">
+            Tes Suara
+          </button>
         </div>
       </div>
+
       <div class="grid md:grid-cols-2 gap-4">
         <div class="relative bg-black rounded-xl overflow-hidden aspect-video flex items-center justify-center">
           <video id="scanVideo" autoplay muted playsinline class="w-full h-full object-cover"></video>
@@ -107,6 +118,9 @@
           <div>
             <p class="text-sm font-semibold text-slate-500">Status Sistem</p>
             <p id="scanStatus" class="text-lg font-bold text-blue-700 mt-1">Memuat model AI wajah...</p>
+            <p class="text-xs text-slate-500 mt-2">
+              Anti-Foto aktif: <b>berkedip</b>, <b>tersenyum</b>, atau <b>menoleh</b> di depan kamera untuk mencatat absen.
+            </p>
           </div>
           <div class="mt-4">
             <p class="text-xs font-semibold text-slate-500 mb-2">Log Kehadiran Terakhir:</p>
@@ -164,7 +178,6 @@
 
     <!-- TAB 3: REKAP ABSENSI GURU -->
     <div id="tabRekap" class="hidden bg-white rounded-xl shadow p-5 print-area">
-      <!-- Filter Bar (Disembunyikan saat Cetak) -->
       <div class="no-print flex flex-wrap justify-between items-center gap-3 mb-4 pb-3 border-b">
         <h3 class="font-bold text-lg">Rekap Absensi Guru</h3>
         <div class="flex flex-wrap items-center gap-2">
@@ -197,49 +210,33 @@
       <div class="kop-surat mb-4">
         <div class="flex items-center justify-between gap-4 pb-2 border-b-[3px] border-black">
           <div class="w-20 h-20 flex-shrink-0 flex items-center justify-center">
-            <img 
-              src="logo.png" 
-              alt="Logo SDN 2 Pringgabaya Utara" 
-              class="w-20 h-20 object-contain"
-              onerror="this.style.display='none'"
-            />
+            <img src="logo.png" alt="Logo SDN 2 Pringgabaya Utara" class="w-20 h-20 object-contain" onerror="this.style.display='none'" />
           </div>
           <div class="flex-1 text-center leading-tight text-black">
-            <p class="text-sm md:text-base font-semibold uppercase tracking-wide">
-              Pemerintah Kabupaten Lombok Timur
-            </p>
-            <p class="text-sm md:text-base font-semibold uppercase tracking-wide">
-              Dinas Pendidikan dan Kebudayaan
-            </p>
-            <h1 class="text-lg md:text-xl font-bold uppercase tracking-wider mt-0.5">
-              SD Negeri 2 Pringgabaya Utara
-            </h1>
-            <p class="text-xs mt-1">
-              Alamat: Desa Pringgabaya Utara, Kec. Pringgabaya, Kab. Lombok Timur, NTB
-            </p>
-            <p class="text-xs">
-              Website: sdn2pringgabayautara.sch.id &bull; Telp: 081997907666
-            </p>
+            <p class="text-sm md:text-base font-semibold uppercase tracking-wide">Pemerintah Kabupaten Lombok Timur</p>
+            <p class="text-sm md:text-base font-semibold uppercase tracking-wide">Dinas Pendidikan dan Kebudayaan</p>
+            <h1 class="text-lg md:text-xl font-bold uppercase tracking-wider mt-0.5">SD Negeri 2 Pringgabaya Utara</h1>
+            <p class="text-xs mt-1">Alamat: Desa Pringgabaya Utara, Kec. Pringgabaya, Kab. Lombok Timur, NTB</p>
+            <p class="text-xs">Website: sdn2pringgabayautara.sch.id &bull; Telp: 081997907666</p>
           </div>
           <div class="w-20 flex-shrink-0"></div>
         </div>
         <div class="border-b border-black mt-[2px]"></div>
       </div>
 
-      <!-- JUDUL LAPORAN REKAP -->
       <div class="text-center mb-4">
         <h2 class="text-base font-bold uppercase underline">Rekapitulasi Kehadiran Guru & PTK</h2>
         <p class="text-xs text-slate-600 mt-1" id="rekapSubtitle"></p>
       </div>
 
-      <!-- TABEL REKAP -->
       <div class="overflow-x-auto">
         <table class="w-full text-xs border-collapse">
           <thead>
             <tr class="bg-slate-100">
               <th class="border p-1.5 w-10">No</th>
               <th class="border p-1.5">Tanggal</th>
-              <th class="border p-1.5">Jam</th>
+              <th class="border p-1.5">Masuk</th>
+              <th class="border p-1.5">Pulang</th>
               <th class="border p-1.5">NIP / NUPTK</th>
               <th class="border p-1.5 text-left">Nama Lengkap</th>
               <th class="border p-1.5">Jabatan</th>
@@ -252,19 +249,11 @@
       </div>
 
       <!-- RINGKASAN TOTAL KEHADIRAN (H/S/I/A) -->
-      <div id="rekapSummary" class="mt-3 grid grid-cols-4 gap-2 text-center text-xs font-bold break-inside-avoid">
-        <div class="border border-emerald-300 bg-emerald-50 text-emerald-800 rounded p-2">
-          Hadir: <span id="sumHadir">0</span>
-        </div>
-        <div class="border border-amber-300 bg-amber-50 text-amber-800 rounded p-2">
-          Sakit: <span id="sumSakit">0</span>
-        </div>
-        <div class="border border-sky-300 bg-sky-50 text-sky-800 rounded p-2">
-          Izin: <span id="sumIzin">0</span>
-        </div>
-        <div class="border border-red-300 bg-red-50 text-red-800 rounded p-2">
-          Alpa: <span id="sumAlpa">0</span>
-        </div>
+      <div class="mt-3 grid grid-cols-4 gap-2 text-center text-xs font-bold break-inside-avoid">
+        <div class="border border-emerald-300 bg-emerald-50 text-emerald-800 rounded p-2">Hadir: <span id="sumHadir">0</span></div>
+        <div class="border border-amber-300 bg-amber-50 text-amber-800 rounded p-2">Sakit: <span id="sumSakit">0</span></div>
+        <div class="border border-sky-300 bg-sky-50 text-sky-800 rounded p-2">Izin: <span id="sumIzin">0</span></div>
+        <div class="border border-red-300 bg-red-50 text-red-800 rounded p-2">Alpa: <span id="sumAlpa">0</span></div>
       </div>
 
       <!-- BLOK TANDA TANGAN OTOMATIS -->
@@ -286,11 +275,48 @@
       </div>
     </div>
 
-    <!-- TAB 4: ADMIN & JADWAL PIKET -->
+    <!-- TAB 4: ADMIN, PIKET & PENGATURAN JAM -->
     <div id="tabAdmin" class="hidden space-y-5">
-      <!-- Bagian A: Manajemen User -->
+      <!-- Bagian A: Pengaturan Jam Masuk, Toleransi & Pulang -->
       <div class="bg-white rounded-xl shadow p-5">
-        <h3 class="font-bold text-lg mb-3">1. Manajemen User (Admin & Petugas Piket)</h3>
+        <h3 class="font-bold text-lg mb-3">1. Pengaturan Jam Masuk, Toleransi & Jam Pulang</h3>
+        <div class="space-y-4 text-sm">
+          <!-- Senin - Kamis -->
+          <div class="p-4 rounded-xl border bg-slate-50 grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="sm:col-span-2 lg:col-span-4 font-semibold text-slate-800">Senin – Kamis</div>
+            <div><label class="text-xs text-slate-600">Jam Masuk</label><input type="time" id="regMasuk" class="w-full border rounded-lg px-3 py-1.5 bg-white"></div>
+            <div><label class="text-xs text-slate-600">Toleransi (menit)</label><input type="number" id="regToleransi" min="0" class="w-full border rounded-lg px-3 py-1.5 bg-white"></div>
+            <div><label class="text-xs text-slate-600">Mulai Pulang</label><input type="time" id="regMulaiPulang" class="w-full border rounded-lg px-3 py-1.5 bg-white"></div>
+            <div><label class="text-xs text-slate-600">Jam Pulang</label><input type="time" id="regPulang" class="w-full border rounded-lg px-3 py-1.5 bg-white"></div>
+          </div>
+
+          <!-- Jumat (dengan Toleransi) -->
+          <div class="p-4 rounded-xl border bg-slate-50 grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="sm:col-span-2 lg:col-span-4 font-semibold text-slate-800">Hari Jumat</div>
+            <div><label class="text-xs text-slate-600">Jam Masuk</label><input type="time" id="jumMasuk" class="w-full border rounded-lg px-3 py-1.5 bg-white"></div>
+            <div><label class="text-xs text-slate-600">Toleransi (menit)</label><input type="number" id="jumToleransi" min="0" class="w-full border rounded-lg px-3 py-1.5 bg-white"></div>
+            <div><label class="text-xs text-slate-600">Mulai Pulang</label><input type="time" id="jumMulaiPulang" class="w-full border rounded-lg px-3 py-1.5 bg-white"></div>
+            <div><label class="text-xs text-slate-600">Jam Pulang</label><input type="time" id="jumPulang" class="w-full border rounded-lg px-3 py-1.5 bg-white"></div>
+          </div>
+
+          <!-- Sabtu (dengan Toleransi) -->
+          <div class="p-4 rounded-xl border bg-slate-50 grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="sm:col-span-2 lg:col-span-4 font-semibold text-slate-800">Hari Sabtu</div>
+            <div><label class="text-xs text-slate-600">Jam Masuk</label><input type="time" id="sabMasuk" class="w-full border rounded-lg px-3 py-1.5 bg-white"></div>
+            <div><label class="text-xs text-slate-600">Toleransi (menit)</label><input type="number" id="sabToleransi" min="0" class="w-full border rounded-lg px-3 py-1.5 bg-white"></div>
+            <div><label class="text-xs text-slate-600">Mulai Pulang</label><input type="time" id="sabMulaiPulang" class="w-full border rounded-lg px-3 py-1.5 bg-white"></div>
+            <div><label class="text-xs text-slate-600">Jam Pulang</label><input type="time" id="sabPulang" class="w-full border rounded-lg px-3 py-1.5 bg-white"></div>
+          </div>
+
+          <button onclick="saveJadwal()" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-lg font-semibold text-sm">
+            Simpan Pengaturan Jam & Toleransi
+          </button>
+        </div>
+      </div>
+
+      <!-- Bagian B: Manajemen User -->
+      <div class="bg-white rounded-xl shadow p-5">
+        <h3 class="font-bold text-lg mb-3">2. Manajemen User (Admin & Petugas Piket)</h3>
         <div class="grid md:grid-cols-4 gap-2 mb-4 bg-slate-50 p-4 rounded-xl border">
           <input id="uUsername" type="text" placeholder="Username" class="border rounded px-2 py-1.5 text-sm">
           <input id="uPassword" type="text" placeholder="Password" class="border rounded px-2 py-1.5 text-sm">
@@ -321,10 +347,10 @@
         </div>
       </div>
 
-      <!-- Bagian B: Jadwal Piket Harian (1 - 3 Orang) -->
+      <!-- Bagian C: Jadwal Piket Harian (1 - 3 Orang) -->
       <div class="bg-white rounded-xl shadow p-5">
         <div class="flex flex-wrap justify-between items-center mb-3 gap-2">
-          <h3 class="font-bold text-lg">2. Jadwal Petugas Piket Harian (1–3 Orang per Hari)</h3>
+          <h3 class="font-bold text-lg">3. Jadwal Petugas Piket Harian (1–3 Orang per Hari)</h3>
           <span id="badgeHariIni" class="text-xs font-semibold bg-blue-100 text-blue-700 px-3 py-1 rounded-full"></span>
         </div>
         <div class="grid md:grid-cols-4 gap-2 mb-4 bg-blue-50 p-4 rounded-xl border border-blue-200">
@@ -364,11 +390,26 @@ const API_URL = "https://script.google.com/macros/s/AKfycbwWUJWskYBzrtJkA39qV6_n
 let currentUser = null;
 let dataGuru = [];
 let lastRekapData = [];
+let dataJadwal = {
+  regMasuk: "07:00", regToleransi: 15, regMulaiPulang: "13:00", regPulang: "15:00",
+  jumMasuk: "07:00", jumToleransi: 15, jumMulaiPulang: "11:00", jumPulang: "11:30",
+  sabMasuk: "07:00", sabToleransi: 15, sabMulaiPulang: "12:00", sabPulang: "13:00"
+};
+
 let faceMatcher = null;
 let activeStream = null;
 let scanInterval = null;
 let selectedRegGuru = null;
 let cooldownMap = {};
+let mataTertutup = false;
+let busyProcessing = false;
+let cachedVoices = [];
+
+if ("speechSynthesis" in window) {
+  window.speechSynthesis.onvoiceschanged = () => {
+    cachedVoices = window.speechSynthesis.getVoices();
+  };
+}
 
 function openLoginModal() {
   document.getElementById("loginMsg").textContent = "";
@@ -388,12 +429,26 @@ async function callApi(payload) {
   return res.json();
 }
 
+function getSapaanWaktu() {
+  const jam = new Date().getHours();
+  if (jam >= 4 && jam < 11) return "Selamat pagi";
+  if (jam >= 11 && jam < 15) return "Selamat siang";
+  if (jam >= 15 && jam < 18) return "Selamat sore";
+  return "Selamat malam";
+}
+
 function speak(text) {
-  if ('speechSynthesis' in window) {
+  const toggle = document.getElementById("toggleSuara");
+  if (toggle && !toggle.checked) return;
+  if ("speechSynthesis" in window) {
     window.speechSynthesis.cancel();
     const msg = new SpeechSynthesisUtterance(text);
-    msg.lang = 'id-ID';
-    msg.rate = 1.0;
+    msg.lang = "id-ID";
+    msg.rate = 0.95;
+    msg.pitch = 1.0;
+    const voices = cachedVoices.length ? cachedVoices : window.speechSynthesis.getVoices();
+    const idVoice = voices.find(v => v.lang && v.lang.toLowerCase().includes("id"));
+    if (idVoice) msg.voice = idVoice;
     window.speechSynthesis.speak(msg);
   }
 }
@@ -403,9 +458,21 @@ async function loadFaceModels() {
   await Promise.all([
     faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
     faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
-    faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL)
+    faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL),
+    faceapi.nets.faceExpressionNet.loadFromUri(MODEL_URL)
   ]);
-  document.getElementById("scanStatus").textContent = "Model AI siap. Klik Aktifkan Kamera.";
+  document.getElementById("scanStatus").textContent = "Model AI & Anti-Foto siap. Klik Aktifkan Kamera.";
+}
+
+function updateInfoJadwalAktif() {
+  const day = new Date().getDay();
+  const j = day === 5
+    ? { label: "Jumat", m: dataJadwal.jumMasuk, t: dataJadwal.jumToleransi, mp: dataJadwal.jumMulaiPulang, p: dataJadwal.jumPulang }
+    : day === 6
+    ? { label: "Sabtu", m: dataJadwal.sabMasuk, t: dataJadwal.sabToleransi, mp: dataJadwal.sabMulaiPulang, p: dataJadwal.sabPulang }
+    : { label: "Senin–Kamis", m: dataJadwal.regMasuk, t: dataJadwal.regToleransi, mp: dataJadwal.regMulaiPulang, p: dataJadwal.regPulang };
+  document.getElementById("infoJadwalAktif").textContent =
+    `Jadwal ${j.label}: Masuk ${j.m} (Toleransi ${j.t} mnt) • Mulai Pulang ${j.mp} • Pulang ${j.p}`;
 }
 
 async function doLogin() {
@@ -416,22 +483,19 @@ async function doLogin() {
   const res = await callApi({ action: "login", username: u, password: p });
   if (res.status === "success") {
     currentUser = res.user;
+    if (res.jadwal) dataJadwal = res.jadwal;
     closeLoginModal();
     document.getElementById("welcomePage").classList.add("hidden");
     document.getElementById("appPage").classList.remove("hidden");
     document.getElementById("userInfo").textContent = `${currentUser.nama} (${currentUser.role}) • Hari: ${currentUser.hari}`;
+    if (currentUser.role === "Admin") document.getElementById("btnTabAdmin").classList.remove("hidden");
 
-    if (currentUser.role === "Admin") {
-      document.getElementById("btnTabAdmin").classList.remove("hidden");
-    }
-
-    // Default rentang tanggal: tanggal 1 bulan ini s.d. hari ini
     const now = new Date();
-    const firstDay = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().slice(0, 10);
-    const today = now.toISOString().slice(0, 10);
-    document.getElementById("rekapMulai").value = firstDay;
-    document.getElementById("rekapSampai").value = today;
+    document.getElementById("rekapMulai").value = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().slice(0, 10);
+    document.getElementById("rekapSampai").value = now.toISOString().slice(0, 10);
 
+    updateInfoJadwalAktif();
+    fillJadwalForm();
     await loadFaceModels();
     await loadGuru();
   } else {
@@ -446,14 +510,13 @@ function logout() {
 
 function showTab(tab) {
   stopCamera();
-  ["tabScan", "tabGuru", "tabRekap", "tabAdmin"].forEach(id => {
-    document.getElementById(id).classList.add("hidden");
-  });
+  ["tabScan", "tabGuru", "tabRekap", "tabAdmin"].forEach(id => document.getElementById(id).classList.add("hidden"));
   if (tab === "scan") document.getElementById("tabScan").classList.remove("hidden");
   if (tab === "guru") { document.getElementById("tabGuru").classList.remove("hidden"); loadGuru(); }
   if (tab === "rekap") { document.getElementById("tabRekap").classList.remove("hidden"); loadRekap(); }
   if (tab === "admin") {
     document.getElementById("tabAdmin").classList.remove("hidden");
+    loadJadwal();
     loadUsers();
     loadPiket();
   }
@@ -475,6 +538,16 @@ function stopCamera() {
   }
 }
 
+// Liveness helpers (Anti-Foto)
+function dist(p1, p2) { return Math.hypot(p1.x - p2.x, p1.y - p2.y); }
+function getEAR(eye) { return (dist(eye[1], eye[5]) + dist(eye[2], eye[4])) / (2.0 * dist(eye[0], eye[3])); }
+function isHeadTurned(landmarks) {
+  const jaw = landmarks.getJawOutline();
+  const nose = landmarks.getNose();
+  const ratio = dist(nose[3], jaw[0]) / dist(jaw[0], jaw[16]);
+  return ratio < 0.35 || ratio > 0.65;
+}
+
 async function loadGuru() {
   const jabatan = document.getElementById("filterJabatanScan").value || "Semua";
   const res = await callApi({ action: "getGuru", jabatan });
@@ -484,10 +557,7 @@ async function loadGuru() {
     let html = "";
     dataGuru.forEach(g => {
       if (g.descriptor) {
-        labeled.push(new faceapi.LabeledFaceDescriptors(
-          `${g.nip}|${g.nama}|${g.jabatan}`,
-          [new Float32Array(g.descriptor)]
-        ));
+        labeled.push(new faceapi.LabeledFaceDescriptors(`${g.nip}|${g.nama}|${g.jabatan}`, [new Float32Array(g.descriptor)]));
       }
       html += `
         <tr>
@@ -505,7 +575,7 @@ async function loadGuru() {
         </tr>`;
     });
     document.getElementById("tbodyGuru").innerHTML = html || `<tr><td colspan="5" class="p-3 text-center text-slate-400">Belum ada data guru</td></tr>`;
-    faceMatcher = labeled.length ? new faceapi.FaceMatcher(labeled, 0.55) : null;
+    faceMatcher = labeled.length ? new faceapi.FaceMatcher(labeled, 0.48) : null;
   }
 }
 
@@ -541,57 +611,106 @@ async function captureFace() {
   const det = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions()).withFaceLandmarks().withFaceDescriptor();
   if (!det) return alert("Wajah tidak terdeteksi! Pastikan pencahayaan cukup.");
   const res = await callApi({ action: "saveFace", nip: selectedRegGuru.nip, descriptor: Array.from(det.descriptor) });
+  speak("Wajah guru berhasil disimpan");
   alert(res.message);
   loadGuru();
 }
 
 function startScanning() {
   const video = document.getElementById("scanVideo");
-  document.getElementById("scanStatus").textContent = "Kamera aktif. Silakan menghadap kamera...";
-  scanInterval = setInterval(async () => {
-    if (!faceMatcher) return;
-    const det = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions()).withFaceLandmarks().withFaceDescriptor();
-    if (det) {
-      const match = faceMatcher.findBestMatch(det.descriptor);
-      if (match.label !== "unknown") {
-        const [nip, nama, jabatan] = match.label.split("|");
-        const now = Date.now();
-        if (cooldownMap[nip] && now - cooldownMap[nip] < 6000) return;
-        cooldownMap[nip] = now;
+  const statusEl = document.getElementById("scanStatus");
+  statusEl.textContent = "Kamera aktif. Berkedip, tersenyum, atau menoleh...";
 
-        document.getElementById("scanStatus").textContent = `Terdeteksi: ${nama}`;
-        const res = await callApi({ action: "absen", nip, nama, jabatan, status: "Hadir", dicatatOleh: currentUser.nama });
-        if (res.status === "success") {
-          speak(`Terima kasih, ${nama}, kehadiran tercatat`);
-          addRecentLog(`${nama} - Hadir`);
-        } else if (res.status === "already") {
-          speak(`${nama}, sudah absen hari ini`);
-        }
-      }
+  scanInterval = setInterval(async () => {
+    if (!faceMatcher || busyProcessing || video.readyState < 2) return;
+    const det = await faceapi
+      .detectSingleFace(video, new faceapi.TinyFaceDetectorOptions())
+      .withFaceLandmarks()
+      .withFaceExpressions()
+      .withFaceDescriptor();
+
+    if (!det) {
+      statusEl.textContent = "Arahkan wajah ke kamera...";
+      return;
     }
-  }, 800);
+
+    const ear = (getEAR(det.landmarks.getLeftEye()) + getEAR(det.landmarks.getRightEye())) / 2.0;
+    let kedip = false;
+    if (ear < 0.20) mataTertutup = true;
+    else if (mataTertutup && ear >= 0.24) { kedip = true; mataTertutup = false; }
+
+    const senyum = det.expressions.happy > 0.70;
+    const toleh = isHeadTurned(det.landmarks);
+
+    if (!kedip && !senyum && !toleh) {
+      statusEl.textContent = "Berkedip, tersenyum, atau menoleh untuk absen";
+      return;
+    }
+
+    const match = faceMatcher.findBestMatch(det.descriptor);
+    if (match.label === "unknown") {
+      statusEl.textContent = "Wajah tidak dikenal!";
+      return;
+    }
+
+    const [nip, nama, jabatan] = match.label.split("|");
+    const now = Date.now();
+    if (cooldownMap[nip] && now - cooldownMap[nip] < 6000) return;
+
+    busyProcessing = true;
+    cooldownMap[nip] = now;
+    const metode = kedip ? "Face ID (Kedip)" : senyum ? "Face ID (Senyum)" : "Face ID (Toleh)";
+    statusEl.textContent = `Terverifikasi (${metode}): ${nama}`;
+
+    try {
+      const res = await callApi({
+        action: "absen",
+        nip, nama, jabatan,
+        status: "Hadir",
+        dicatatOleh: `${currentUser.nama} - ${metode}`
+      });
+      const sapaan = getSapaanWaktu();
+      if (res.status === "success") {
+        if (res.mode === "pulang") {
+          speak(`${sapaan}, ${nama}. Absen pulang berhasil. Hati-hati di jalan.`);
+          addRecentLog(`${nama} - Pulang (${metode})`);
+        } else {
+          const ket = res.terlambat ? "terlambat" : "tepat waktu";
+          speak(`${sapaan}, ${nama}. Absen masuk berhasil, status ${ket}.`);
+          addRecentLog(`${nama} - Masuk ${ket} (${metode})`);
+        }
+      } else if (res.status === "already") {
+        speak(res.message);
+      }
+    } catch (err) {
+      statusEl.textContent = "Gagal mengirim data ke Google Sheets.";
+    }
+
+    setTimeout(() => { busyProcessing = false; }, 3500);
+  }, 250);
 }
 
 function addRecentLog(text) {
   const li = document.createElement("li");
   li.className = "bg-emerald-50 border border-emerald-200 px-2 py-1 rounded text-emerald-700 font-medium";
-  li.textContent = `${new Date().toLocaleTimeString('id-ID')} - ${text}`;
+  li.textContent = `${new Date().toLocaleTimeString("id-ID")} - ${text}`;
   document.getElementById("recentLogs").prepend(li);
 }
 
 async function manualAbsen(nip, nama, jabatan, status) {
   const res = await callApi({ action: "absen", nip, nama, jabatan, status, isManual: true, dicatatOleh: currentUser.nama });
   alert(res.message);
+  speak(`${nama}, status ${status}`);
 }
 
 function hitungRingkasan(data) {
   let h = 0, s = 0, i = 0, a = 0;
   (data || []).forEach(r => {
     const st = String(r.status || "").trim().toLowerCase();
-    if (st === "hadir") h++;
-    else if (st === "sakit") s++;
-    else if (st === "izin") i++;
-    else if (st === "alpa" || st === "alpha") a++;
+    if (st.includes("hadir")) h++;
+    else if (st.includes("sakit")) s++;
+    else if (st.includes("izin")) i++;
+    else if (st.includes("alpa") || st.includes("alpha")) a++;
   });
   return { h, s, i, a };
 }
@@ -608,15 +727,10 @@ async function loadRekap() {
   document.getElementById("rekapSubtitle").textContent =
     `Periode: ${startDate || "Awal"} s.d. ${endDate || "Sekarang"} | Jabatan: ${jabatan}`;
 
-  const tglCetak = new Date().toLocaleDateString("id-ID", {
-    day: "numeric",
-    month: "long",
-    year: "numeric"
-  });
+  const tglCetak = new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
   document.getElementById("ttdTanggal").textContent = `Pringgabaya Utara, ${tglCetak}`;
   if (currentUser) {
-    document.getElementById("ttdJabatan").textContent =
-      currentUser.role === "Admin" ? "Administrator," : "Petugas Piket,";
+    document.getElementById("ttdJabatan").textContent = currentUser.role === "Admin" ? "Administrator," : "Petugas Piket,";
     document.getElementById("ttdNamaPetugas").textContent = currentUser.nama;
   }
 
@@ -633,34 +747,28 @@ async function loadRekap() {
       <tr>
         <td class="border p-1.5 text-center">${idx + 1}</td>
         <td class="border p-1.5 text-center">${r.tanggal}</td>
-        <td class="border p-1.5 text-center">${r.jam}</td>
+        <td class="border p-1.5 text-center">${r.masuk}</td>
+        <td class="border p-1.5 text-center">${r.pulang}</td>
         <td class="border p-1.5 text-center">${r.nip}</td>
         <td class="border p-1.5">${r.nama}</td>
         <td class="border p-1.5 text-center">${r.jabatan}</td>
         <td class="border p-1.5 text-center font-semibold">${r.status}</td>
-        <td class="border p-1.5 text-center">${r.dicatatOleh || '-'}</td>
-      </tr>`).join("") || `<tr><td colspan="8" class="p-3 text-center text-slate-400">Belum ada data pada rentang tanggal ini</td></tr>`;
+        <td class="border p-1.5 text-center">${r.dicatatOleh || "-"}</td>
+      </tr>`).join("") || `<tr><td colspan="9" class="p-3 text-center text-slate-400">Belum ada data pada rentang tanggal ini</td></tr>`;
   }
 }
 
 function exportRekapExcel() {
-  if (!lastRekapData || lastRekapData.length === 0) {
-    return alert("Belum ada data rekap untuk diunduh. Klik 'Tampilkan' terlebih dahulu!");
-  }
+  if (!lastRekapData || lastRekapData.length === 0) return alert("Belum ada data rekap untuk diunduh!");
   const startDate = document.getElementById("rekapMulai").value || "Awal";
   const endDate = document.getElementById("rekapSampai").value || "Sekarang";
   const jabatan = document.getElementById("rekapJabatan").value || "Semua";
   const total = hitungRingkasan(lastRekapData);
 
   const rows = lastRekapData.map((r, i) => ({
-    "No": i + 1,
-    "Tanggal": r.tanggal,
-    "Jam": r.jam,
-    "NIP / NUPTK": String(r.nip),
-    "Nama Lengkap": r.nama,
-    "Jabatan": r.jabatan,
-    "Status": r.status,
-    "Dicatat Oleh": r.dicatatOleh || "-"
+    "No": i + 1, "Tanggal": r.tanggal, "Masuk": r.masuk, "Pulang": r.pulang,
+    "NIP / NUPTK": String(r.nip), "Nama Lengkap": r.nama, "Jabatan": r.jabatan,
+    "Status": r.status, "Dicatat Oleh": r.dicatatOleh || "-"
   }));
 
   rows.push({});
@@ -671,46 +779,59 @@ function exportRekapExcel() {
   rows.push({ "Nama Lengkap": "Total Alpa", "Status": total.a });
 
   const ws = XLSX.utils.json_to_sheet(rows);
-  ws["!cols"] = [
-    { wch: 5 }, { wch: 13 }, { wch: 10 }, { wch: 20 },
-    { wch: 30 }, { wch: 18 }, { wch: 10 }, { wch: 22 }
-  ];
-
+  ws["!cols"] = [{ wch: 5 }, { wch: 13 }, { wch: 10 }, { wch: 10 }, { wch: 20 }, { wch: 30 }, { wch: 18 }, { wch: 18 }, { wch: 24 }];
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, "Rekap Absensi Guru");
   XLSX.writeFile(wb, `Rekap_Absensi_Guru_${jabatan.replace(/\s+/g, "_")}_${startDate}_sd_${endDate}.xlsx`);
 }
 
 function exportRekapCSV() {
-  if (!lastRekapData || lastRekapData.length === 0) {
-    return alert("Belum ada data rekap untuk diunduh. Klik 'Tampilkan' terlebih dahulu!");
-  }
+  if (!lastRekapData || lastRekapData.length === 0) return alert("Belum ada data rekap untuk diunduh!");
   const startDate = document.getElementById("rekapMulai").value || "Awal";
   const endDate = document.getElementById("rekapSampai").value || "Sekarang";
   const jabatan = document.getElementById("rekapJabatan").value || "Semua";
 
-  const headers = ["No", "Tanggal", "Jam", "NIP / NUPTK", "Nama Lengkap", "Jabatan", "Status", "Dicatat Oleh"];
+  const headers = ["No", "Tanggal", "Masuk", "Pulang", "NIP / NUPTK", "Nama Lengkap", "Jabatan", "Status", "Dicatat Oleh"];
   const csvRows = [
     headers.join(","),
     ...lastRekapData.map((r, i) => [
-      i + 1,
-      `"${r.tanggal}"`,
-      `"${r.jam}"`,
-      `"'${r.nip}"`,
-      `"${String(r.nama).replace(/"/g, '""')}"`,
-      `"${r.jabatan}"`,
-      `"${r.status}"`,
+      i + 1, `"${r.tanggal}"`, `"${r.masuk}"`, `"${r.pulang}"`, `"'${r.nip}"`,
+      `"${String(r.nama).replace(/"/g, '""')}"`, `"${r.jabatan}"`, `"${r.status}"`,
       `"${String(r.dicatatOleh || "-").replace(/"/g, '""')}"`
     ].join(","))
   ];
-
   const blob = new Blob([csvRows.join("\n")], { type: "text/csv;charset=utf-8;" });
-  const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
-  a.href = url;
+  a.href = URL.createObjectURL(blob);
   a.download = `Rekap_Absensi_Guru_${jabatan.replace(/\s+/g, "_")}_${startDate}_sd_${endDate}.csv`;
   a.click();
-  URL.revokeObjectURL(url);
+}
+
+// ============== JADWAL, USER & PIKET ==============
+function fillJadwalForm() {
+  ["regMasuk","regToleransi","regMulaiPulang","regPulang","jumMasuk","jumToleransi","jumMulaiPulang","jumPulang","sabMasuk","sabToleransi","sabMulaiPulang","sabPulang"]
+    .forEach(id => { if (document.getElementById(id)) document.getElementById(id).value = dataJadwal[id]; });
+}
+
+async function loadJadwal() {
+  const res = await callApi({ action: "getJadwal" });
+  if (res.status === "success" && res.data) {
+    dataJadwal = res.data;
+    fillJadwalForm();
+    updateInfoJadwalAktif();
+  }
+}
+
+async function saveJadwal() {
+  const jadwal = {};
+  ["regMasuk","regToleransi","regMulaiPulang","regPulang","jumMasuk","jumToleransi","jumMulaiPulang","jumPulang","sabMasuk","sabToleransi","sabMulaiPulang","sabPulang"]
+    .forEach(id => { jadwal[id] = id.includes("Toleransi") ? Number(document.getElementById(id).value) : document.getElementById(id).value; });
+  const res = await callApi({ action: "saveJadwal", jadwal });
+  alert(res.message);
+  if (res.status === "success") {
+    dataJadwal = res.data;
+    updateInfoJadwalAktif();
+  }
 }
 
 async function loadUsers() {
@@ -725,7 +846,7 @@ async function loadUsers() {
         <td class="p-2 border">${u.jabatan}</td>
         <td class="p-2 border text-center space-x-1">
           <button onclick="editUser('${u.username}','${u.password}','${u.nama}','${u.role}','${u.jabatan}')" class="bg-blue-500 text-white px-2 py-1 rounded text-xs">Edit</button>
-          ${u.username !== 'admin' ? `<button onclick="deleteUser('${u.username}')" class="bg-red-500 text-white px-2 py-1 rounded text-xs">Hapus</button>` : ''}
+          ${u.username !== "admin" ? `<button onclick="deleteUser('${u.username}')" class="bg-red-500 text-white px-2 py-1 rounded text-xs">Hapus</button>` : ""}
         </td>
       </tr>`).join("");
   }
@@ -770,10 +891,9 @@ async function loadPiket() {
       if (!grouped[item.hari]) grouped[item.hari] = [];
       grouped[item.hari].push(item.username);
     });
-
     document.getElementById("tbodyPiket").innerHTML = Object.keys(grouped).map(hari => `
       <tr>
-        <td class="p-2 border font-semibold ${hari === res.hariIni ? 'bg-blue-50 text-blue-700' : ''}">${hari}</td>
+        <td class="p-2 border font-semibold ${hari === res.hariIni ? "bg-blue-50 text-blue-700" : ""}">${hari}</td>
         <td class="p-2 border">${grouped[hari].length ? grouped[hari].join(", ") : '<span class="text-slate-400">Belum diatur</span>'}</td>
       </tr>`).join("");
   }
@@ -781,10 +901,11 @@ async function loadPiket() {
 
 async function savePiket() {
   const hari = document.getElementById("piketHari").value;
-  const u1 = document.getElementById("piketU1").value.trim();
-  const u2 = document.getElementById("piketU2").value.trim();
-  const u3 = document.getElementById("piketU3").value.trim();
-  const usernames = [u1, u2, u3].filter(x => x !== "");
+  const usernames = [
+    document.getElementById("piketU1").value.trim(),
+    document.getElementById("piketU2").value.trim(),
+    document.getElementById("piketU3").value.trim()
+  ].filter(x => x !== "");
   if (usernames.length === 0) return alert("Masukkan minimal 1 username petugas piket!");
   const res = await callApi({ action: "savePiket", hari, usernames });
   alert(res.message);
