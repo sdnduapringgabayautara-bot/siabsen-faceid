@@ -709,14 +709,83 @@ function selectReg(nip, nama) {
 }
 
 async function captureFace() {
-  if (!selectedRegGuru) return alert("Klik tombol 'Wajah' pada salah satu guru di tabel terlebih dahulu!");
+  if (!selectedRegGuru) {
+    return alert("Klik tombol 'Wajah' pada salah satu guru di tabel terlebih dahulu!");
+  }
+
   const video = document.getElementById("regVideo");
-  const det = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions()).withFaceLandmarks().withFaceDescriptor();
-  if (!det) return alert("Wajah tidak terdeteksi! Pastikan pencahayaan cukup.");
-  const res = await callApi({ action: "saveFace", nip: selectedRegGuru.nip, descriptor: Array.from(det.descriptor) });
-  speak("Wajah guru berhasil disimpan");
-  alert(res.message);
-  loadGuru();
+  const label = document.getElementById("regLabel");
+  const btn = document.querySelector("button[onclick='captureFace()']");
+  const videoWrap = video.parentElement;
+
+  if (!video || video.readyState < 2) {
+    return alert("Kamera belum aktif! Klik 'Nyalakan Kamera' terlebih dahulu.");
+  }
+
+  // 1. PENANDA MULAI MEREKAM
+  const oldBtnText = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = "Merekam...";
+  btn.classList.add("opacity-70", "cursor-not-allowed");
+
+  label.textContent = `⏳ Sedang memindai wajah ${selectedRegGuru.nama}... Jangan bergerak!`;
+  label.className = "font-semibold text-sm text-amber-600 animate-pulse";
+  videoWrap.classList.add("ring-4", "ring-amber-400");
+  speak("Mulai merekam wajah, mohon tahan posisi Anda.");
+
+  try {
+    const det = await faceapi
+      .detectSingleFace(video, new faceapi.TinyFaceDetectorOptions())
+      .withFaceLandmarks()
+      .withFaceDescriptor();
+
+    if (!det) {
+      // GAGAL DETEKSI
+      label.textContent = "❌ Wajah tidak terdeteksi! Pastikan cahaya cukup & wajah tegak.";
+      label.className = "font-semibold text-sm text-red-600";
+      videoWrap.classList.remove("ring-amber-400");
+      videoWrap.classList.add("ring-4", "ring-red-500");
+      speak("Wajah tidak terdeteksi. Silakan ulangi.");
+      alert("Wajah tidak terdeteksi! Pastikan pencahayaan cukup.");
+    } else {
+      // 2. SEDANG MENYIMPAN KE GOOGLE SHEETS
+      label.textContent = `💾 Wajah ditemukan! Menyimpan data ${selectedRegGuru.nama}...`;
+      const res = await callApi({
+        action: "saveFace",
+        nip: selectedRegGuru.nip,
+        descriptor: Array.from(det.descriptor)
+      });
+
+      if (res.status === "success") {
+        // 3. PENANDA SELESAI & BERHASIL
+        label.textContent = `✅ Selesai! Wajah ${selectedRegGuru.nama} berhasil disimpan.`;
+        label.className = "font-semibold text-sm text-emerald-600";
+        videoWrap.classList.remove("ring-amber-400");
+        videoWrap.classList.add("ring-4", "ring-emerald-500");
+        speak("Wajah guru berhasil disimpan.");
+        alert(res.message);
+        loadGuru();
+      } else {
+        throw new Error(res.message || "Gagal menyimpan ke server");
+      }
+    }
+  } catch (err) {
+    label.textContent = "❌ Gagal menyimpan wajah. Cek koneksi internet Anda.";
+    label.className = "font-semibold text-sm text-red-600";
+    videoWrap.classList.remove("ring-amber-400");
+    videoWrap.classList.add("ring-4", "ring-red-500");
+    alert("Terjadi kesalahan: " + err.message);
+  } finally {
+    // Kembalikan tombol ke kondisi normal
+    btn.disabled = false;
+    btn.textContent = oldBtnText;
+    btn.classList.remove("opacity-70", "cursor-not-allowed");
+
+    // Hapus warna bingkai kamera setelah 3 detik
+    setTimeout(() => {
+      videoWrap.classList.remove("ring-4", "ring-amber-400", "ring-emerald-500", "ring-red-500");
+    }, 3000);
+  }
 }
 
 function startScanning() {
