@@ -3,14 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>E-Absen Guru - SDN 2 Pringgabaya Utara</title>
+  <title>E-Absen Face ID Guru - SDN 2 Pringgabaya Utara</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <style>
     @media print {
       .no-print { display: none !important; }
       body { background: white !important; padding: 0 !important; }
-      .print-area { box-shadow: none !important; border: none !important; width: 100% !important; }
+      .print-area { box-shadow: none !important; border: none !important; width: 100% !important; padding: 0 !important; }
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      .kop-surat { page-break-inside: avoid; }
       @page { size: A4 landscape; margin: 12mm; }
     }
     video { transform: scaleX(-1); }
@@ -21,7 +24,13 @@
   <!-- HALAMAN UTAMA TERTUTUP (WELCOME SCREEN) -->
   <div id="welcomePage" class="min-h-screen flex items-center justify-center p-6 bg-gradient-to-br from-blue-700 via-blue-800 to-slate-900">
     <div class="text-center max-w-xl w-full bg-white/10 backdrop-blur-md border border-white/20 rounded-3xl p-10 shadow-2xl text-white">
-      <div class="w-16 h-16 mx-auto mb-5 rounded-full bg-white/20 flex items-center justify-center text-2xl font-bold shadow-inner">
+      <img 
+        src="logo.png" 
+        alt="Logo SDN 2 Pringgabaya Utara" 
+        class="w-24 h-24 mx-auto mb-5 object-contain drop-shadow-lg"
+        onerror="this.style.display='none'; document.getElementById('logoFallback').classList.remove('hidden');"
+      />
+      <div id="logoFallback" class="hidden w-16 h-16 mx-auto mb-5 rounded-full bg-white/20 flex items-center justify-center text-2xl font-bold shadow-inner">
         E
       </div>
       <h1 class="text-2xl md:text-3xl font-bold leading-snug tracking-tight">
@@ -59,24 +68,33 @@
     <!-- Header -->
     <div class="no-print bg-white rounded-xl shadow p-4 mb-4 flex flex-wrap justify-between items-center gap-3">
       <div>
-        <h2 class="text-lg font-bold text-blue-700">E-Absen Guru SDN 2 Pringgabaya Utara</h2>
+        <h2 class="text-lg font-bold text-blue-700">E-Absen Face ID Guru SDN 2 Pringgabaya Utara</h2>
         <p class="text-xs text-slate-600" id="userInfo"></p>
       </div>
       <div class="flex flex-wrap gap-2">
         <button onclick="showTab('scan')" class="bg-blue-600 text-white px-3 py-1.5 rounded-lg text-sm font-medium">Scan Wajah</button>
-        <button onclick="showTab('siswa')" class="bg-slate-200 text-slate-700 hover:bg-slate-300 px-3 py-1.5 rounded-lg text-sm font-medium">Siswa & Wajah</button>
-        <button onclick="showTab('rekap')" class="bg-slate-200 text-slate-700 hover:bg-slate-300 px-3 py-1.5 rounded-lg text-sm font-medium">Rekap Bulanan</button>
+        <button onclick="showTab('guru')" class="bg-slate-200 text-slate-700 hover:bg-slate-300 px-3 py-1.5 rounded-lg text-sm font-medium">Data Guru & Wajah</button>
+        <button onclick="showTab('rekap')" class="bg-slate-200 text-slate-700 hover:bg-slate-300 px-3 py-1.5 rounded-lg text-sm font-medium">Rekap Absensi</button>
         <button id="btnTabAdmin" onclick="showTab('admin')" class="hidden bg-amber-500 hover:bg-amber-600 text-white px-3 py-1.5 rounded-lg text-sm font-medium">Admin & Piket</button>
         <button onclick="logout()" class="bg-red-500 hover:bg-red-600 text-white px-3 py-1.5 rounded-lg text-sm font-medium">Keluar</button>
       </div>
     </div>
 
-    <!-- TAB 1: SCAN WAJAH -->
+    <!-- TAB 1: SCAN WAJAH GURU -->
     <div id="tabScan" class="bg-white rounded-xl shadow p-5">
       <div class="flex flex-wrap justify-between items-center mb-3 gap-2">
-        <h3 class="font-bold text-lg">Scanner Absensi Face ID</h3>
+        <h3 class="font-bold text-lg">Scanner Absensi Face ID Guru</h3>
         <div class="flex items-center gap-2">
-          <select id="filterKelasScan" onchange="loadSiswa()" class="border rounded-lg px-2 py-1 text-sm"></select>
+          <select id="filterJabatanScan" onchange="loadGuru()" class="border rounded-lg px-2 py-1 text-sm">
+            <option value="Semua">Semua Jabatan</option>
+            <option value="Kepala Sekolah">Kepala Sekolah</option>
+            <option value="Guru Kelas">Guru Kelas</option>
+            <option value="Guru PJOK">Guru PJOK</option>
+            <option value="Guru PAI">Guru PAI</option>
+            <option value="Guru Bahasa Inggris">Guru Bahasa Inggris</option>
+            <option value="Tenaga Kependidikan">Tenaga Kependidikan</option>
+            <option value="Operator Sekolah">Operator Sekolah</option>
+          </select>
           <button onclick="startCamera('scanVideo')" class="bg-emerald-600 text-white px-3 py-1.5 rounded-lg text-sm font-medium">Aktifkan Kamera</button>
           <button onclick="stopCamera()" class="bg-slate-400 text-white px-3 py-1.5 rounded-lg text-sm font-medium">Matikan</button>
         </div>
@@ -91,27 +109,35 @@
             <p id="scanStatus" class="text-lg font-bold text-blue-700 mt-1">Memuat model AI wajah...</p>
           </div>
           <div class="mt-4">
-            <p class="text-xs font-semibold text-slate-500 mb-2">Log Terakhir:</p>
+            <p class="text-xs font-semibold text-slate-500 mb-2">Log Kehadiran Terakhir:</p>
             <ul id="recentLogs" class="space-y-1 text-sm max-h-40 overflow-y-auto"></ul>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- TAB 2: DATA SISWA & REGISTRASI WAJAH -->
-    <div id="tabSiswa" class="hidden bg-white rounded-xl shadow p-5">
-      <h3 class="font-bold text-lg mb-3">Data Siswa & Registrasi Wajah</h3>
+    <!-- TAB 2: DATA GURU & REGISTRASI WAJAH -->
+    <div id="tabGuru" class="hidden bg-white rounded-xl shadow p-5">
+      <h3 class="font-bold text-lg mb-3">Data Guru & Registrasi Wajah</h3>
       <div class="grid md:grid-cols-3 gap-4 mb-5">
         <div class="bg-slate-50 p-4 rounded-xl border space-y-2">
-          <h4 class="font-semibold text-sm">Tambah Siswa Baru</h4>
-          <input id="inNisn" type="text" placeholder="NISN" class="w-full border rounded px-2 py-1.5 text-sm">
-          <input id="inNama" type="text" placeholder="Nama Lengkap" class="w-full border rounded px-2 py-1.5 text-sm">
-          <input id="inKelas" type="text" placeholder="Kelas (mis: Kelas 1)" class="w-full border rounded px-2 py-1.5 text-sm">
-          <button onclick="addSiswa()" class="w-full bg-blue-600 text-white py-1.5 rounded text-sm font-medium">Simpan Siswa</button>
+          <h4 class="font-semibold text-sm">Tambah Guru / PTK Baru</h4>
+          <input id="inNip" type="text" placeholder="NIP / NUPTK" class="w-full border rounded px-2 py-1.5 text-sm">
+          <input id="inNama" type="text" placeholder="Nama Lengkap & Gelar" class="w-full border rounded px-2 py-1.5 text-sm">
+          <select id="inJabatan" class="w-full border rounded px-2 py-1.5 text-sm">
+            <option value="Guru Kelas">Guru Kelas</option>
+            <option value="Kepala Sekolah">Kepala Sekolah</option>
+            <option value="Guru PJOK">Guru PJOK</option>
+            <option value="Guru PAI">Guru PAI</option>
+            <option value="Guru Bahasa Inggris">Guru Bahasa Inggris</option>
+            <option value="Tenaga Kependidikan">Tenaga Kependidikan</option>
+            <option value="Operator Sekolah">Operator Sekolah</option>
+          </select>
+          <button onclick="addGuru()" class="w-full bg-blue-600 text-white py-1.5 rounded text-sm font-medium">Simpan Data Guru</button>
         </div>
         <div class="md:col-span-2 bg-slate-50 p-4 rounded-xl border flex flex-col gap-2">
           <div class="flex flex-wrap justify-between items-center gap-2">
-            <span class="font-semibold text-sm" id="regLabel">Pilih siswa di tabel untuk rekam wajah</span>
+            <span class="font-semibold text-sm" id="regLabel">Pilih guru di tabel untuk rekam wajah</span>
             <div class="flex gap-2">
               <button onclick="startCamera('regVideo')" class="bg-emerald-600 text-white px-3 py-1 rounded text-xs">Nyalakan Kamera</button>
               <button onclick="captureFace()" class="bg-blue-600 text-white px-3 py-1 rounded text-xs">Rekam & Simpan Wajah</button>
@@ -124,49 +150,139 @@
         <table class="w-full text-sm border-collapse">
           <thead>
             <tr class="bg-slate-200 text-left">
-              <th class="p-2 border">NISN</th>
-              <th class="p-2 border">Nama</th>
-              <th class="p-2 border">Kelas</th>
+              <th class="p-2 border">NIP / NUPTK</th>
+              <th class="p-2 border">Nama Lengkap</th>
+              <th class="p-2 border">Jabatan</th>
               <th class="p-2 border">Status Wajah</th>
               <th class="p-2 border text-center">Aksi / Input Manual</th>
             </tr>
           </thead>
-          <tbody id="tbodySiswa"></tbody>
+          <tbody id="tbodyGuru"></tbody>
         </table>
       </div>
     </div>
 
-    <!-- TAB 3: REKAP BULANAN -->
+    <!-- TAB 3: REKAP ABSENSI GURU -->
     <div id="tabRekap" class="hidden bg-white rounded-xl shadow p-5 print-area">
-      <div class="no-print flex flex-wrap justify-between items-center gap-2 mb-4">
-        <h3 class="font-bold text-lg">Rekap Absensi Bulanan</h3>
-        <div class="flex flex-wrap gap-2">
-          <input id="rekapBulan" type="month" class="border rounded px-2 py-1 text-sm">
-          <select id="rekapKelas" class="border rounded px-2 py-1 text-sm"></select>
-          <button onclick="loadRekap()" class="bg-blue-600 text-white px-3 py-1.5 rounded text-sm">Tampilkan</button>
-          <button onclick="window.print()" class="bg-emerald-600 text-white px-3 py-1.5 rounded text-sm">Cetak A4</button>
+      <!-- Filter Bar (Disembunyikan saat Cetak) -->
+      <div class="no-print flex flex-wrap justify-between items-center gap-3 mb-4 pb-3 border-b">
+        <h3 class="font-bold text-lg">Rekap Absensi Guru</h3>
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex items-center gap-1 text-sm">
+            <label for="rekapMulai" class="text-xs font-medium text-slate-600">Dari:</label>
+            <input id="rekapMulai" type="date" class="border rounded px-2 py-1 text-sm">
+          </div>
+          <div class="flex items-center gap-1 text-sm">
+            <label for="rekapSampai" class="text-xs font-medium text-slate-600">Sampai:</label>
+            <input id="rekapSampai" type="date" class="border rounded px-2 py-1 text-sm">
+          </div>
+          <select id="rekapJabatan" class="border rounded px-2 py-1 text-sm">
+            <option value="Semua">Semua Jabatan</option>
+            <option value="Kepala Sekolah">Kepala Sekolah</option>
+            <option value="Guru Kelas">Guru Kelas</option>
+            <option value="Guru PJOK">Guru PJOK</option>
+            <option value="Guru PAI">Guru PAI</option>
+            <option value="Guru Bahasa Inggris">Guru Bahasa Inggris</option>
+            <option value="Tenaga Kependidikan">Tenaga Kependidikan</option>
+            <option value="Operator Sekolah">Operator Sekolah</option>
+          </select>
+          <button onclick="loadRekap()" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded text-sm font-medium">Tampilkan</button>
+          <button onclick="window.print()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded text-sm font-medium">Cetak A4</button>
+          <button onclick="exportRekapExcel()" class="bg-green-700 hover:bg-green-800 text-white px-3 py-1.5 rounded text-sm font-medium">Export Excel</button>
+          <button onclick="exportRekapCSV()" class="bg-slate-600 hover:bg-slate-700 text-white px-3 py-1.5 rounded text-sm font-medium">CSV</button>
         </div>
       </div>
-      <div class="text-center mb-4">
-        <h2 class="text-lg font-bold uppercase">Rekapitulasi Kehadiran</h2>
-        <p class="text-sm text-slate-600">SDN 2 Pringgabaya Utara</p>
-        <p class="text-xs text-slate-500 mt-1" id="rekapSubtitle"></p>
+
+      <!-- KOP SURAT RESMI SEKOLAH (GARIS GANDA) -->
+      <div class="kop-surat mb-4">
+        <div class="flex items-center justify-between gap-4 pb-2 border-b-[3px] border-black">
+          <div class="w-20 h-20 flex-shrink-0 flex items-center justify-center">
+            <img 
+              src="logo.png" 
+              alt="Logo SDN 2 Pringgabaya Utara" 
+              class="w-20 h-20 object-contain"
+              onerror="this.style.display='none'"
+            />
+          </div>
+          <div class="flex-1 text-center leading-tight text-black">
+            <p class="text-sm md:text-base font-semibold uppercase tracking-wide">
+              Pemerintah Kabupaten Lombok Timur
+            </p>
+            <p class="text-sm md:text-base font-semibold uppercase tracking-wide">
+              Dinas Pendidikan dan Kebudayaan
+            </p>
+            <h1 class="text-lg md:text-xl font-bold uppercase tracking-wider mt-0.5">
+              SD Negeri 2 Pringgabaya Utara
+            </h1>
+            <p class="text-xs mt-1">
+              Alamat: Desa Pringgabaya Utara, Kec. Pringgabaya, Kab. Lombok Timur, NTB
+            </p>
+            <p class="text-xs">
+              Website: sdn2pringgabayautara.sch.id &bull; Telp: 081997907666
+            </p>
+          </div>
+          <div class="w-20 flex-shrink-0"></div>
+        </div>
+        <div class="border-b border-black mt-[2px]"></div>
       </div>
+
+      <!-- JUDUL LAPORAN REKAP -->
+      <div class="text-center mb-4">
+        <h2 class="text-base font-bold uppercase underline">Rekapitulasi Kehadiran Guru & PTK</h2>
+        <p class="text-xs text-slate-600 mt-1" id="rekapSubtitle"></p>
+      </div>
+
+      <!-- TABEL REKAP -->
       <div class="overflow-x-auto">
         <table class="w-full text-xs border-collapse">
           <thead>
             <tr class="bg-slate-100">
+              <th class="border p-1.5 w-10">No</th>
               <th class="border p-1.5">Tanggal</th>
               <th class="border p-1.5">Jam</th>
-              <th class="border p-1.5">NISN</th>
-              <th class="border p-1.5 text-left">Nama</th>
-              <th class="border p-1.5">Kelas</th>
+              <th class="border p-1.5">NIP / NUPTK</th>
+              <th class="border p-1.5 text-left">Nama Lengkap</th>
+              <th class="border p-1.5">Jabatan</th>
               <th class="border p-1.5">Status</th>
               <th class="border p-1.5">Petugas</th>
             </tr>
           </thead>
           <tbody id="tbodyRekap"></tbody>
         </table>
+      </div>
+
+      <!-- RINGKASAN TOTAL KEHADIRAN (H/S/I/A) -->
+      <div id="rekapSummary" class="mt-3 grid grid-cols-4 gap-2 text-center text-xs font-bold break-inside-avoid">
+        <div class="border border-emerald-300 bg-emerald-50 text-emerald-800 rounded p-2">
+          Hadir: <span id="sumHadir">0</span>
+        </div>
+        <div class="border border-amber-300 bg-amber-50 text-amber-800 rounded p-2">
+          Sakit: <span id="sumSakit">0</span>
+        </div>
+        <div class="border border-sky-300 bg-sky-50 text-sky-800 rounded p-2">
+          Izin: <span id="sumIzin">0</span>
+        </div>
+        <div class="border border-red-300 bg-red-50 text-red-800 rounded p-2">
+          Alpa: <span id="sumAlpa">0</span>
+        </div>
+      </div>
+
+      <!-- BLOK TANDA TANGAN OTOMATIS -->
+      <div class="mt-10 grid grid-cols-2 gap-8 text-sm break-inside-avoid">
+        <div class="text-center">
+          <p>Mengetahui,</p>
+          <p>Kepala Sekolah</p>
+          <div class="h-20"></div>
+          <p class="font-bold underline">Deni Sulistiawan, S.Pd.</p>
+          <p class="text-xs">SDN 2 Pringgabaya Utara</p>
+        </div>
+        <div class="text-center">
+          <p id="ttdTanggal">Pringgabaya Utara, ...</p>
+          <p id="ttdJabatan">Petugas Piket,</p>
+          <div class="h-20"></div>
+          <p id="ttdNamaPetugas" class="font-bold underline">........................................</p>
+          <p class="text-xs">E-Absen Guru</p>
+        </div>
       </div>
     </div>
 
@@ -184,7 +300,7 @@
               <option value="Petugas Piket">Petugas Piket</option>
               <option value="Admin">Admin</option>
             </select>
-            <input id="uKelas" type="text" value="Semua" placeholder="Kelas" class="border rounded px-2 py-1.5 text-sm w-1/2">
+            <input id="uJabatan" type="text" value="Guru Piket" placeholder="Jabatan" class="border rounded px-2 py-1.5 text-sm w-1/2">
           </div>
           <button onclick="saveUser()" class="md:col-span-4 bg-amber-500 hover:bg-amber-600 text-white py-2 rounded text-sm font-semibold">Simpan / Update User</button>
         </div>
@@ -196,6 +312,7 @@
                 <th class="p-2 border">Password</th>
                 <th class="p-2 border">Nama Lengkap</th>
                 <th class="p-2 border">Role</th>
+                <th class="p-2 border">Jabatan</th>
                 <th class="p-2 border text-center">Aksi</th>
               </tr>
             </thead>
@@ -204,7 +321,7 @@
         </div>
       </div>
 
-      <!-- Bagian B: Atur Jadwal Piket Harian (1 - 3 Orang) -->
+      <!-- Bagian B: Jadwal Piket Harian (1 - 3 Orang) -->
       <div class="bg-white rounded-xl shadow p-5">
         <div class="flex flex-wrap justify-between items-center mb-3 gap-2">
           <h3 class="font-bold text-lg">2. Jadwal Petugas Piket Harian (1–3 Orang per Hari)</h3>
@@ -222,7 +339,7 @@
           <input id="piketU1" type="text" placeholder="Username Petugas 1 (Wajib)" class="border rounded px-2 py-1.5 text-sm">
           <input id="piketU2" type="text" placeholder="Username Petugas 2 (Opsional)" class="border rounded px-2 py-1.5 text-sm">
           <input id="piketU3" type="text" placeholder="Username Petugas 3 (Opsional)" class="border rounded px-2 py-1.5 text-sm">
-          <button onclick="savePiket()" class="md:col-span-4 bg-blue-600 hover:bg-blue-700 text-white py-2 rounded text-sm font-semibold">Simpan Jadwal Piket Hari Ini</button>
+          <button onclick="savePiket()" class="md:col-span-4 bg-blue-600 hover:bg-blue-700 text-white py-2 rounded text-sm font-semibold">Simpan Jadwal Piket</button>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-sm border-collapse">
@@ -245,11 +362,12 @@ const API_URL = "https://script.google.com/macros/s/AKfycbwWUJWskYBzrtJkA39qV6_n
 // ======================================================
 
 let currentUser = null;
-let dataSiswa = [];
+let dataGuru = [];
+let lastRekapData = [];
 let faceMatcher = null;
 let activeStream = null;
 let scanInterval = null;
-let selectedRegSiswa = null;
+let selectedRegGuru = null;
 let cooldownMap = {};
 
 function openLoginModal() {
@@ -307,16 +425,15 @@ async function doLogin() {
       document.getElementById("btnTabAdmin").classList.remove("hidden");
     }
 
-    const kelasOptions = ["Semua", "Kelas 1", "Kelas 2", "Kelas 3", "Kelas 4", "Kelas 5", "Kelas 6"];
-    const htmlOpt = kelasOptions.map(k => `<option value="${k}">${k}</option>`).join("");
-    document.getElementById("filterKelasScan").innerHTML = htmlOpt;
-    document.getElementById("rekapKelas").innerHTML = htmlOpt;
-
+    // Default rentang tanggal: tanggal 1 bulan ini s.d. hari ini
     const now = new Date();
-    document.getElementById("rekapBulan").value = now.toISOString().slice(0, 7);
+    const firstDay = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().slice(0, 10);
+    const today = now.toISOString().slice(0, 10);
+    document.getElementById("rekapMulai").value = firstDay;
+    document.getElementById("rekapSampai").value = today;
 
     await loadFaceModels();
-    await loadSiswa();
+    await loadGuru();
   } else {
     msg.textContent = res.message;
   }
@@ -329,11 +446,11 @@ function logout() {
 
 function showTab(tab) {
   stopCamera();
-  ["tabScan", "tabSiswa", "tabRekap", "tabAdmin"].forEach(id => {
+  ["tabScan", "tabGuru", "tabRekap", "tabAdmin"].forEach(id => {
     document.getElementById(id).classList.add("hidden");
   });
   if (tab === "scan") document.getElementById("tabScan").classList.remove("hidden");
-  if (tab === "siswa") { document.getElementById("tabSiswa").classList.remove("hidden"); loadSiswa(); }
+  if (tab === "guru") { document.getElementById("tabGuru").classList.remove("hidden"); loadGuru(); }
   if (tab === "rekap") { document.getElementById("tabRekap").classList.remove("hidden"); loadRekap(); }
   if (tab === "admin") {
     document.getElementById("tabAdmin").classList.remove("hidden");
@@ -358,66 +475,74 @@ function stopCamera() {
   }
 }
 
-async function loadSiswa() {
-  const kelas = document.getElementById("filterKelasScan").value || "Semua";
-  const res = await callApi({ action: "getSiswa", kelas });
+async function loadGuru() {
+  const jabatan = document.getElementById("filterJabatanScan").value || "Semua";
+  const res = await callApi({ action: "getGuru", jabatan });
   if (res.status === "success") {
-    dataSiswa = res.data;
+    dataGuru = res.data;
     const labeled = [];
     let html = "";
-    dataSiswa.forEach(s => {
-      if (s.descriptor) {
+    dataGuru.forEach(g => {
+      if (g.descriptor) {
         labeled.push(new faceapi.LabeledFaceDescriptors(
-          `${s.nisn}|${s.nama}|${s.kelas}`,
-          [new Float32Array(s.descriptor)]
+          `${g.nip}|${g.nama}|${g.jabatan}`,
+          [new Float32Array(g.descriptor)]
         ));
       }
       html += `
         <tr>
-          <td class="p-2 border">${s.nisn}</td>
-          <td class="p-2 border font-medium">${s.nama}</td>
-          <td class="p-2 border">${s.kelas}</td>
-          <td class="p-2 border">${s.descriptor ? '<span class="text-emerald-600 font-semibold">Terdaftar</span>' : '<span class="text-red-500">Belum Ada</span>'}</td>
+          <td class="p-2 border">${g.nip}</td>
+          <td class="p-2 border font-medium">${g.nama}</td>
+          <td class="p-2 border">${g.jabatan}</td>
+          <td class="p-2 border">${g.descriptor ? '<span class="text-emerald-600 font-semibold">Terdaftar</span>' : '<span class="text-red-500">Belum Ada</span>'}</td>
           <td class="p-2 border text-center space-x-1">
-            <button onclick="selectReg('${s.nisn}', '${s.nama.replace(/'/g, "")}')" class="bg-blue-500 text-white px-2 py-1 rounded text-xs">Wajah</button>
-            <button onclick="manualAbsen('${s.nisn}', '${s.nama.replace(/'/g, "")}', '${s.kelas}', 'Sakit')" class="bg-amber-500 text-white px-2 py-1 rounded text-xs">S</button>
-            <button onclick="manualAbsen('${s.nisn}', '${s.nama.replace(/'/g, "")}', '${s.kelas}', 'Izin')" class="bg-sky-500 text-white px-2 py-1 rounded text-xs">I</button>
-            <button onclick="manualAbsen('${s.nisn}', '${s.nama.replace(/'/g, "")}', '${s.kelas}', 'Alpa')" class="bg-red-500 text-white px-2 py-1 rounded text-xs">A</button>
+            <button onclick="selectReg('${g.nip}', '${g.nama.replace(/'/g, "")}')" class="bg-blue-500 text-white px-2 py-1 rounded text-xs">Wajah</button>
+            <button onclick="manualAbsen('${g.nip}', '${g.nama.replace(/'/g, "")}', '${g.jabatan}', 'Sakit')" class="bg-amber-500 text-white px-2 py-1 rounded text-xs">S</button>
+            <button onclick="manualAbsen('${g.nip}', '${g.nama.replace(/'/g, "")}', '${g.jabatan}', 'Izin')" class="bg-sky-500 text-white px-2 py-1 rounded text-xs">I</button>
+            <button onclick="manualAbsen('${g.nip}', '${g.nama.replace(/'/g, "")}', '${g.jabatan}', 'Alpa')" class="bg-red-500 text-white px-2 py-1 rounded text-xs">A</button>
+            <button onclick="deleteGuru('${g.nip}', '${g.nama.replace(/'/g, "")}')" class="bg-slate-600 text-white px-2 py-1 rounded text-xs">Hapus</button>
           </td>
         </tr>`;
     });
-    document.getElementById("tbodySiswa").innerHTML = html || `<tr><td colspan="5" class="p-3 text-center text-slate-400">Belum ada data siswa</td></tr>`;
+    document.getElementById("tbodyGuru").innerHTML = html || `<tr><td colspan="5" class="p-3 text-center text-slate-400">Belum ada data guru</td></tr>`;
     faceMatcher = labeled.length ? new faceapi.FaceMatcher(labeled, 0.55) : null;
   }
 }
 
-async function addSiswa() {
-  const nisn = document.getElementById("inNisn").value.trim();
+async function addGuru() {
+  const nip = document.getElementById("inNip").value.trim();
   const nama = document.getElementById("inNama").value.trim();
-  const kelas = document.getElementById("inKelas").value.trim();
-  if (!nisn || !nama || !kelas) return alert("Lengkapi semua kolom!");
-  const res = await callApi({ action: "addSiswa", data: { nisn, nama, kelas } });
+  const jabatan = document.getElementById("inJabatan").value;
+  if (!nip || !nama || !jabatan) return alert("Lengkapi semua kolom data guru!");
+  const res = await callApi({ action: "addGuru", data: { nip, nama, jabatan } });
   alert(res.message);
   if (res.status === "success") {
-    document.getElementById("inNisn").value = "";
+    document.getElementById("inNip").value = "";
     document.getElementById("inNama").value = "";
-    loadSiswa();
+    loadGuru();
   }
 }
 
-function selectReg(nisn, nama) {
-  selectedRegSiswa = { nisn, nama };
-  document.getElementById("regLabel").textContent = `Merekam wajah untuk: ${nama} (${nisn})`;
+async function deleteGuru(nip, nama) {
+  if (!confirm(`Hapus data guru ${nama} (${nip})?`)) return;
+  const res = await callApi({ action: "deleteGuru", nip });
+  alert(res.message);
+  loadGuru();
+}
+
+function selectReg(nip, nama) {
+  selectedRegGuru = { nip, nama };
+  document.getElementById("regLabel").textContent = `Merekam wajah untuk: ${nama} (${nip})`;
 }
 
 async function captureFace() {
-  if (!selectedRegSiswa) return alert("Klik tombol 'Wajah' pada salah satu siswa di tabel terlebih dahulu!");
+  if (!selectedRegGuru) return alert("Klik tombol 'Wajah' pada salah satu guru di tabel terlebih dahulu!");
   const video = document.getElementById("regVideo");
   const det = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions()).withFaceLandmarks().withFaceDescriptor();
   if (!det) return alert("Wajah tidak terdeteksi! Pastikan pencahayaan cukup.");
-  const res = await callApi({ action: "saveFace", nisn: selectedRegSiswa.nisn, descriptor: Array.from(det.descriptor) });
+  const res = await callApi({ action: "saveFace", nip: selectedRegGuru.nip, descriptor: Array.from(det.descriptor) });
   alert(res.message);
-  loadSiswa();
+  loadGuru();
 }
 
 function startScanning() {
@@ -429,18 +554,18 @@ function startScanning() {
     if (det) {
       const match = faceMatcher.findBestMatch(det.descriptor);
       if (match.label !== "unknown") {
-        const [nisn, nama, kelas] = match.label.split("|");
+        const [nip, nama, jabatan] = match.label.split("|");
         const now = Date.now();
-        if (cooldownMap[nisn] && now - cooldownMap[nisn] < 6000) return;
-        cooldownMap[nisn] = now;
+        if (cooldownMap[nip] && now - cooldownMap[nip] < 6000) return;
+        cooldownMap[nip] = now;
 
         document.getElementById("scanStatus").textContent = `Terdeteksi: ${nama}`;
-        const res = await callApi({ action: "absen", nisn, nama, kelas, status: "Hadir", dicatatOleh: currentUser.nama });
+        const res = await callApi({ action: "absen", nip, nama, jabatan, status: "Hadir", dicatatOleh: currentUser.nama });
         if (res.status === "success") {
-          speak(`Hadir, ${nama}`);
+          speak(`Terima kasih, ${nama}, kehadiran tercatat`);
           addRecentLog(`${nama} - Hadir`);
         } else if (res.status === "already") {
-          speak(`${nama}, sudah absen`);
+          speak(`${nama}, sudah absen hari ini`);
         }
       }
     }
@@ -454,28 +579,138 @@ function addRecentLog(text) {
   document.getElementById("recentLogs").prepend(li);
 }
 
-async function manualAbsen(nisn, nama, kelas, status) {
-  const res = await callApi({ action: "absen", nisn, nama, kelas, status, isManual: true, dicatatOleh: currentUser.nama });
+async function manualAbsen(nip, nama, jabatan, status) {
+  const res = await callApi({ action: "absen", nip, nama, jabatan, status, isManual: true, dicatatOleh: currentUser.nama });
   alert(res.message);
 }
 
+function hitungRingkasan(data) {
+  let h = 0, s = 0, i = 0, a = 0;
+  (data || []).forEach(r => {
+    const st = String(r.status || "").trim().toLowerCase();
+    if (st === "hadir") h++;
+    else if (st === "sakit") s++;
+    else if (st === "izin") i++;
+    else if (st === "alpa" || st === "alpha") a++;
+  });
+  return { h, s, i, a };
+}
+
 async function loadRekap() {
-  const bulan = document.getElementById("rekapBulan").value;
-  const kelas = document.getElementById("rekapKelas").value;
-  document.getElementById("rekapSubtitle").textContent = `Bulan: ${bulan} | Kelas: ${kelas}`;
-  const res = await callApi({ action: "getRekap", bulan, kelas });
+  const startDate = document.getElementById("rekapMulai").value;
+  const endDate = document.getElementById("rekapSampai").value;
+  const jabatan = document.getElementById("rekapJabatan").value;
+
+  if (startDate && endDate && startDate > endDate) {
+    return alert("Tanggal 'Dari' tidak boleh lebih besar dari tanggal 'Sampai'!");
+  }
+
+  document.getElementById("rekapSubtitle").textContent =
+    `Periode: ${startDate || "Awal"} s.d. ${endDate || "Sekarang"} | Jabatan: ${jabatan}`;
+
+  const tglCetak = new Date().toLocaleDateString("id-ID", {
+    day: "numeric",
+    month: "long",
+    year: "numeric"
+  });
+  document.getElementById("ttdTanggal").textContent = `Pringgabaya Utara, ${tglCetak}`;
+  if (currentUser) {
+    document.getElementById("ttdJabatan").textContent =
+      currentUser.role === "Admin" ? "Administrator," : "Petugas Piket,";
+    document.getElementById("ttdNamaPetugas").textContent = currentUser.nama;
+  }
+
+  const res = await callApi({ action: "getRekap", startDate, endDate, jabatan });
   if (res.status === "success") {
-    document.getElementById("tbodyRekap").innerHTML = res.data.map(r => `
+    lastRekapData = res.data;
+    const total = hitungRingkasan(res.data);
+    document.getElementById("sumHadir").textContent = total.h;
+    document.getElementById("sumSakit").textContent = total.s;
+    document.getElementById("sumIzin").textContent = total.i;
+    document.getElementById("sumAlpa").textContent = total.a;
+
+    document.getElementById("tbodyRekap").innerHTML = res.data.map((r, idx) => `
       <tr>
+        <td class="border p-1.5 text-center">${idx + 1}</td>
         <td class="border p-1.5 text-center">${r.tanggal}</td>
         <td class="border p-1.5 text-center">${r.jam}</td>
-        <td class="border p-1.5 text-center">${r.nisn}</td>
+        <td class="border p-1.5 text-center">${r.nip}</td>
         <td class="border p-1.5">${r.nama}</td>
-        <td class="border p-1.5 text-center">${r.kelas}</td>
+        <td class="border p-1.5 text-center">${r.jabatan}</td>
         <td class="border p-1.5 text-center font-semibold">${r.status}</td>
         <td class="border p-1.5 text-center">${r.dicatatOleh || '-'}</td>
-      </tr>`).join("") || `<tr><td colspan="7" class="p-3 text-center text-slate-400">Belum ada data pada bulan ini</td></tr>`;
+      </tr>`).join("") || `<tr><td colspan="8" class="p-3 text-center text-slate-400">Belum ada data pada rentang tanggal ini</td></tr>`;
   }
+}
+
+function exportRekapExcel() {
+  if (!lastRekapData || lastRekapData.length === 0) {
+    return alert("Belum ada data rekap untuk diunduh. Klik 'Tampilkan' terlebih dahulu!");
+  }
+  const startDate = document.getElementById("rekapMulai").value || "Awal";
+  const endDate = document.getElementById("rekapSampai").value || "Sekarang";
+  const jabatan = document.getElementById("rekapJabatan").value || "Semua";
+  const total = hitungRingkasan(lastRekapData);
+
+  const rows = lastRekapData.map((r, i) => ({
+    "No": i + 1,
+    "Tanggal": r.tanggal,
+    "Jam": r.jam,
+    "NIP / NUPTK": String(r.nip),
+    "Nama Lengkap": r.nama,
+    "Jabatan": r.jabatan,
+    "Status": r.status,
+    "Dicatat Oleh": r.dicatatOleh || "-"
+  }));
+
+  rows.push({});
+  rows.push({ "Nama Lengkap": "RINGKASAN TOTAL", "Status": "JUMLAH" });
+  rows.push({ "Nama Lengkap": "Total Hadir", "Status": total.h });
+  rows.push({ "Nama Lengkap": "Total Sakit", "Status": total.s });
+  rows.push({ "Nama Lengkap": "Total Izin", "Status": total.i });
+  rows.push({ "Nama Lengkap": "Total Alpa", "Status": total.a });
+
+  const ws = XLSX.utils.json_to_sheet(rows);
+  ws["!cols"] = [
+    { wch: 5 }, { wch: 13 }, { wch: 10 }, { wch: 20 },
+    { wch: 30 }, { wch: 18 }, { wch: 10 }, { wch: 22 }
+  ];
+
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Rekap Absensi Guru");
+  XLSX.writeFile(wb, `Rekap_Absensi_Guru_${jabatan.replace(/\s+/g, "_")}_${startDate}_sd_${endDate}.xlsx`);
+}
+
+function exportRekapCSV() {
+  if (!lastRekapData || lastRekapData.length === 0) {
+    return alert("Belum ada data rekap untuk diunduh. Klik 'Tampilkan' terlebih dahulu!");
+  }
+  const startDate = document.getElementById("rekapMulai").value || "Awal";
+  const endDate = document.getElementById("rekapSampai").value || "Sekarang";
+  const jabatan = document.getElementById("rekapJabatan").value || "Semua";
+
+  const headers = ["No", "Tanggal", "Jam", "NIP / NUPTK", "Nama Lengkap", "Jabatan", "Status", "Dicatat Oleh"];
+  const csvRows = [
+    headers.join(","),
+    ...lastRekapData.map((r, i) => [
+      i + 1,
+      `"${r.tanggal}"`,
+      `"${r.jam}"`,
+      `"'${r.nip}"`,
+      `"${String(r.nama).replace(/"/g, '""')}"`,
+      `"${r.jabatan}"`,
+      `"${r.status}"`,
+      `"${String(r.dicatatOleh || "-").replace(/"/g, '""')}"`
+    ].join(","))
+  ];
+
+  const blob = new Blob([csvRows.join("\n")], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `Rekap_Absensi_Guru_${jabatan.replace(/\s+/g, "_")}_${startDate}_sd_${endDate}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
 }
 
 async function loadUsers() {
@@ -487,20 +722,21 @@ async function loadUsers() {
         <td class="p-2 border">${u.password}</td>
         <td class="p-2 border">${u.nama}</td>
         <td class="p-2 border">${u.role}</td>
+        <td class="p-2 border">${u.jabatan}</td>
         <td class="p-2 border text-center space-x-1">
-          <button onclick="editUser('${u.username}','${u.password}','${u.nama}','${u.role}','${u.kelas}')" class="bg-blue-500 text-white px-2 py-1 rounded text-xs">Edit</button>
+          <button onclick="editUser('${u.username}','${u.password}','${u.nama}','${u.role}','${u.jabatan}')" class="bg-blue-500 text-white px-2 py-1 rounded text-xs">Edit</button>
           ${u.username !== 'admin' ? `<button onclick="deleteUser('${u.username}')" class="bg-red-500 text-white px-2 py-1 rounded text-xs">Hapus</button>` : ''}
         </td>
       </tr>`).join("");
   }
 }
 
-function editUser(un, pw, nm, rl, kl) {
+function editUser(un, pw, nm, rl, jb) {
   document.getElementById("uUsername").value = un;
   document.getElementById("uPassword").value = pw;
   document.getElementById("uNama").value = nm;
   document.getElementById("uRole").value = rl;
-  document.getElementById("uKelas").value = kl;
+  document.getElementById("uJabatan").value = jb;
 }
 
 async function saveUser() {
@@ -509,7 +745,7 @@ async function saveUser() {
     password: document.getElementById("uPassword").value.trim(),
     nama: document.getElementById("uNama").value.trim(),
     role: document.getElementById("uRole").value,
-    kelas: document.getElementById("uKelas").value.trim() || "Semua"
+    jabatan: document.getElementById("uJabatan").value.trim() || "Guru Piket"
   };
   if (!data.username || !data.password || !data.nama) return alert("Lengkapi semua kolom user!");
   const res = await callApi({ action: "saveUser", data });
